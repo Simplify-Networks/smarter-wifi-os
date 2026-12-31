@@ -9,7 +9,7 @@ Start with a clean, disposable checkout of your OpenWrt build tree on a supporte
 Keep the existing package and LuCI feeds. If there is no local `feeds.conf`, first copy `feeds.conf.default` to `feeds.conf`. Add the following line once to `feeds.conf`.
 
 ```text
-src-git simplify https://github.com/hohanwei97/smarter-wifi-os.git
+src-git simplify https://github.com/Simplify-Networks/smarter-wifi-os.git
 ```
 
 From the OpenWrt tree, fetch the feeds and select the package.
