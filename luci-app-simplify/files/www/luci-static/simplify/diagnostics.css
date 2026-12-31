@@ -1,0 +1,53 @@
+:is(#diagnostics,#logs){container-type:inline-size;min-width:0;overflow-wrap:anywhere}
+:is(#diagnostics,#logs) .hero{align-items:center;gap:12px;flex-wrap:wrap;margin-block:clamp(20px,3.3cqi,34px) 24px}
+:is(#diagnostics,#logs) .hero h1{font-size:clamp(29px,4.5cqi,42px);margin:0}
+:is(#diagnostics,#logs) .link{color:var(--ink)}
+#diagnostic-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+.diag-item{display:flex;flex-direction:column;min-width:0}
+.diag-item h2{font-size:19px;margin:18px 0 5px}
+.diag-item p{margin-bottom:19px;flex:1}
+.diag-item .link{align-self:flex-start}
+.diag-result{display:inline-flex;gap:6px;align-items:center;justify-content:center;width:fit-content;background:var(--soft);font-size:13px;padding:6px 11px;border-radius:var(--radius-pill);font-weight:600}
+.diag-result.pass{background:color-mix(in srgb,var(--status-online) 11%,transparent);color:var(--good)}
+.diag-result:is(.warn,.warning){background:color-mix(in srgb,#eea926 19%,var(--card));color:var(--ink)}
+.diag-result.error{background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--bad)}
+.diag-footer{margin-top:20px;flex-wrap:wrap;gap:12px}
+.log-panel{margin-top:20px}
+.log-header{gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.log-header h2,.log-header label{margin:0}
+.log-header label{font-size:14px}
+.log-panel .find-bar select{max-width:30%}
+.log-count{color:var(--muted);font-size:14px;min-height:54px;scroll-margin-top:70px}
+.log-row{display:grid;grid-template-columns:minmax(148px,1fr) 88px minmax(0,3fr);gap:16px;align-items:center;border-top:1px solid var(--line);padding-block:16px;font-size:14px}
+.log-row small{display:block;margin-top:4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log-row p{margin:0;line-height:1.5}
+.log-row .diag-result{text-transform:capitalize}
+#log-pager{padding-top:16px;border-top:1px solid var(--line)}
+@container(max-width:920px){
+  #diagnostic-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .log-panel .find-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .log-panel .find{grid-column:1/-1}
+  .log-panel .find-bar select{width:100%;max-width:100%;padding-left:11px}
+}
+@container(max-width:670px){
+  .log-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .log-row p{grid-column:1/-1}
+  .log-panel .find-bar select{font-size:14px;padding-right:24px}
+}
+@container(max-width:520px){
+  #diagnostic-results{grid-template-columns:1fr;gap:14px}
+  .diag-item h2{margin-top:12px}
+  .diag-item p{margin-bottom:14px}
+  #diagnostic-run{padding-inline:14px;font-size:14px;min-height:42px}
+  #log-pager .btn{padding-inline:14px}
+  :is(#logs,#diagnostics) .ns-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container(max-width:375px){
+  #diagnostics .hero h1{font-size:24px}
+  #diagnostic-run svg{display:none}
+  .log-panel .find-bar{grid-template-columns:1fr}
+  .log-panel .find-bar select{font-size:16px}
+}
+@media(max-width:470px){
+  #maincontent:is([data-page=logs],[data-page=diagnostics]) #state{font-size:0;gap:0;background:none;border:0;padding:0}
+}

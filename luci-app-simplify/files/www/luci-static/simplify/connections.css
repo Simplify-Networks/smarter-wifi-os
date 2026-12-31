@@ -1,0 +1,16 @@
+:is(#mesh,#mobile) .grid2 {align-items:stretch}
+:is(#mesh,#mobile) .card {display:flex;flex-direction:column;gap:12px}
+:is(#mesh,#mobile) .readings {margin:0}
+:is(#mesh,#mobile) .spread {flex-wrap:wrap}
+:is(#mesh,#mobile) .group {margin-top:auto;padding-top:10px;gap:14px;flex-wrap:wrap}
+:is(#mesh,#mobile) .signal {grid-row:auto;min-height:256px}
+:is(#mesh,#mobile) .connection-empty {display:grid;align-content:center;justify-items:center;flex:1;gap:14px;text-align:center;padding-block:12px}
+.connection-empty p,.connection-note {font-size:14px;line-height:1.55;text-wrap:pretty}
+#mesh .signal .number {font-size:clamp(38px,21cqi,98px)}
+#mesh .signalbody {flex-wrap:wrap}
+#mesh .chart-header {padding-bottom:0}
+:is(#mesh,#mobile) .link {flex-wrap:wrap}
+@media(max-width:420px){
+  #maincontent:is([data-page=mobile],[data-page=mesh]) #state {font-size:0;padding:0;border:0;gap:0;background:none}
+  #maincontent:is([data-page=mobile],[data-page=mesh]) #state .dot {margin-right:8px}
+}

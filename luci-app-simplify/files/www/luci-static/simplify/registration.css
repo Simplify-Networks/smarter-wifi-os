@@ -1,0 +1,96 @@
+/* Router-wide setup and the isolated, fictional hosted wizard. */
+#registration-entry.sw-setup {
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:13px;
+  padding:clamp(18px,3vw,28px);margin:0 0 20px;min-width:0;overflow-wrap:anywhere
+}
+#wifi #net-summary + #registration-entry.sw-setup{margin-top:20px}
+.sw-setup h2,.sw-setup p,.sw-reconnect p,.portal p,.portal h2,.portal fieldset{margin:0}
+.sw-setup h2 {font-size:1.15rem;font-weight:600}
+.sw-setup .btn,.sw-reg-actions .btn,.sw-copy .btn,.portal .btn {white-space:normal;height:auto;min-height:44px}
+.sw-setup p,.sw-reg-warning,.portal p{line-height:1.5}
+#reg-waiting:before {content:'';display:inline-block;width:9px;height:9px;margin:0 10px 1px 3px;background:var(--accent-fill);border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.sw-reg-error{font-size:14px;color:var(--bad);font-weight:550;overflow-wrap:anywhere}
+.sw-reg-error:empty,#reg-copy:empty,#registration-review[hidden]{display:none}
+#registration-review:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px;margin:18px 0 22px}
+#registration-review>.edit-network {grid-column:1/-1;margin-top:0}
+.sw-band-edit,.sw-reconnect {display:grid;gap:16px;min-width:0;padding:20px}
+.sw-band-edit label{display:grid;gap:7px}
+.sw-band-edit input{width:100%;margin:0}
+.sw-reconnect {grid-column:1/-1;border-radius:var(--radius-card);border:1px solid var(--line);background:var(--panel-top)}
+.sw-reg-actions,.sw-copy,.portal-brand{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sw-reg-actions{justify-content:flex-end}
+.sw-recovery{display:flex;align-items:flex-start;gap:10px;line-height:1.5;font-size:14px;cursor:pointer}
+.sw-recovery input[type="checkbox"]{flex:none;width:18px;height:18px;margin:2px 0;accent-color:var(--accent-fill)}
+.sw-reg-warning{font-size:14px;background:color-mix(in srgb,var(--status-degraded) 12%,var(--panel-top));padding:13px 16px;border:1px solid color-mix(in srgb,var(--status-degraded) 35%,transparent);border-radius:var(--radius-well)}
+body.sw-portal-page,body.sw-lab-popup{display:grid;place-items:center;height:auto;min-height:100dvh;margin:0;padding:16px;box-sizing:border-box;overflow:auto}
+dialog.sw-portal,.sw-portal-page .portal,.sw-lab-popup .portal {width:min(100%,524px);box-sizing:border-box;padding:clamp(18px,4vw,30px);background:var(--panel-top);border:1px solid var(--line);border-radius:var(--radius-card)}
+dialog.sw-portal {width:min(524px,calc(100% - 24px));margin:auto;max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain}
+dialog.sw-portal::backdrop{background:#10111580;backdrop-filter:blur(5px)}
+#portal-return{margin-top:14px;width:100%}
+.portal,.portal-providers,.portal #names,.portal label{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.portal {gap:16px;line-height:1.4;font-size:15px}
+.portal *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.portal .portal-brand{justify-content:space-between;font-size:13px}
+.portal-brand .brand{width:112px;height:34px}
+.portal h2{font-size:clamp(23px,5vw,30px);line-height:1.2;letter-spacing:-.035em;font-weight:550;outline:none}
+.portal h2:focus{outline:none}
+.portal .portal-identity{font-size:16px;font-weight:550}
+.portal label,.portal legend{font-size:14px;font-weight:500}
+.portal input:not([type=checkbox],[type=radio]),.portal select{margin:0;width:100%;min-height:44px;font-size:16px}
+.portal fieldset,.portal legend{border:0;padding:0;min-width:0}
+.portal legend{margin-bottom:8px;font-weight:650;font-size:1rem}
+.portal .portal-options{display:flex;gap:2px;border-radius:var(--radius-control);padding:4px;background:var(--sunken);border:1px solid var(--line);box-shadow:inset 0 1px 2px #00000006}
+.portal .portal-options>*{flex:1;text-align:center;position:relative;cursor:pointer}
+.portal-options label input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+.portal-options span{display:grid;place-items:center;border-radius:10px;padding:6px;min-height:var(--control-height-small);text-wrap:balance;color:var(--muted);line-height:1.3}
+.portal-options input:enabled:hover+span{color:var(--ink);background-color:var(--soft)}
+.portal-options input:checked+span{background:linear-gradient(var(--card-top),var(--card-bottom));box-shadow:0 5px 8px -5px #0006,inset 0 1px var(--edge);color:var(--ink);font-weight:600}
+.portal-options input:focus-visible+span{outline:2px solid currentColor;outline-offset:-2px}
+.portal-options+p{margin-top:8px}
+.portal label.portal-check{display:flex;gap:10px;font-weight:400;align-items:flex-start;cursor:pointer}
+.portal-check input[type=checkbox]{appearance:none;position:relative;width:18px;height:18px;margin:1px 0;flex:none;border:1px solid #7777;border-radius:5px;background:linear-gradient(var(--card-top),var(--card-bottom));box-shadow:0 1px 2px #0001}
+.portal-check input[type=checkbox]:checked{background:var(--accent-fill);border-color:color-mix(in srgb,var(--accent) 80%,#000)}
+.portal-check input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.portal-check:has(:focus-visible){outline:var(--focus-width) solid var(--ink);outline-offset:var(--focus-offset);border-radius:var(--radius-control)}
+.portal-check input[type=checkbox]:focus-visible{outline:none}
+.portal .portal-model{font-size:1rem;margin-top:-10px}
+.portal-setup,.portal-column{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--space-5)}
+.portal-setup{padding-top:var(--space-5);border-top:1px solid var(--line)}
+.portal-setup .portal-bands{display:grid;border:1px solid var(--line);border-radius:var(--radius-well);background:var(--soft)}
+.portal-bands .portal-check{padding:10px 12px}
+.portal-bands .portal-check+.portal-check{border-top:1px solid var(--line)}
+.portal-bands .portal-check:hover{background:var(--soft)}
+.portal-bands strong,.portal-bands .muted{display:block}
+.portal-bands strong{font-size:1rem;font-weight:600;line-height:1.3}
+.portal-bands .muted{margin-top:2px}
+.portal-guest{margin-top:-8px;font-size:.875rem}
+.portal-guest summary{cursor:pointer;padding:6px 0;font-weight:600}
+.portal-guest summary span{font-weight:500;margin-left:8px}
+.portal-guest p+p{margin-top:6px}
+.portal-setup #names label{gap:6px;font-weight:600}
+.portal-setup #name-hint{margin-top:-12px}
+.portal-location .portal-check{margin-top:8px}
+.portal-finish{display:grid;grid-column:1/-1;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:18px}
+.portal-setup #create{width:100%}
+.portal .portal-options span{min-height:42px}
+.portal .portal-options label{gap:0}
+.portal .portal-options input:checked+span{box-shadow:inset 0 0 0 2px var(--accent-fill),0 2px 5px #0002}
+/* The same form runs in an isolated LuCI tab and in the prototype dialog. */
+@media (min-width:800px){
+ dialog.sw-portal:has(.portal-setup){width:min(900px,calc(100% - 48px))}
+ :is(.sw-portal-page,.sw-lab-popup) .portal:has(.portal-setup){width:min(900px,100%)}
+ .portal-setup{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6)}
+ .portal-finish{grid-template-columns:minmax(0,1fr) auto}
+ .portal-column+.portal-column{padding-left:var(--space-6);border-left:1px solid var(--line)}
+ dialog.sw-portal:has(.portal-setup) #portal-return{display:flex;width:auto;margin-left:auto}
+}
+@media (forced-colors:active){
+ .portal-check input[type=checkbox]{appearance:auto}
+ .portal-check input[type=checkbox]:checked::after{display:none}
+ .portal-options input:checked+span{outline:2px solid Highlight;outline-offset:-3px}
+}
+@media(max-width:520px){
+ .sw-reg-actions .btn,.sw-copy .btn{flex:auto;padding-inline:12px;font-size:14px}
+ .sw-setup .btn{width:100%}
+ .sw-reconnect,.sw-band-edit {padding:15px}
+}

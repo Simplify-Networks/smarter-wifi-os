@@ -1,0 +1,5 @@
+{% if (simplify_page): %}
+</body></html>
+{% else %}
+{% include('themes/bootstrap/footer', {media:'/luci-static/bootstrap', theme:'bootstrap'}) %}
+{% endif %}

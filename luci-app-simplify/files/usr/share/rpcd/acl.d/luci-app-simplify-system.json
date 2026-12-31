@@ -1,0 +1,16 @@
+{
+  "luci-app-simplify-system": {
+    "description": "Read router identity and clock and undo pending system changes",
+    "read": { "ubus": { "system": ["board","info"] } },
+    "write": { "ubus": { "uci": ["rollback","revert"] } }
+  },
+  "luci-app-simplify-maintenance": {
+    "description": "Check the contents of the two temporary LuCI uploads by SHA-256",
+    "write": {
+      "file": {
+        "/usr/libexec/smarterwifi-stage image": ["exec"],
+        "/usr/libexec/smarterwifi-stage archive": ["exec"]
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+#!/bin/sh
+# Change only the LuCI theme. All router data are read through LuCI itself.
+set -eu
+theme=/luci-static/simplify
+current="$(uci -q get luci.main.mediaurlbase || echo /luci-static/bootstrap)"
+case "${1:-}" in
+enable|disable)
+    if [ -n "$(uci -q changes luci)" ]; then
+        echo 'Save or discard pending LuCI preference changes before changing themes.' >&2
+        exit 1
+    fi
+    if [ "$1" = enable ]; then
+        if [ "$current" != "$theme" ]; then
+            uci set luci.main.simplify_previous="$current"
+        fi
+        uci set luci.themes.Simplify="$theme"
+        uci set luci.main.mediaurlbase="$theme"
+    else
+        if [ "$current" = "$theme" ]; then
+            previous="$(uci -q get luci.main.simplify_previous || echo /luci-static/bootstrap)"
+            uci set luci.main.mediaurlbase="$previous"
+        fi
+        uci -q delete luci.themes.Simplify || true
+        uci -q delete luci.main.simplify_previous || true
+    fi
+    uci commit luci
+    rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*.json
+    echo "LuCI theme: $(uci -q get luci.main.mediaurlbase)"
+    ;;
+*) echo "Usage: $0 enable|disable" >&2; exit 2 ;;
+esac

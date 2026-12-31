@@ -1,0 +1,29 @@
+#!/bin/sh
+# Bound and mask before the response leaves the router. No user filter or path.
+[ "$#" -eq 0 ] || exit 1
+set -o pipefail
+export LC_ALL=C
+/sbin/logread -l 120 2>/dev/null | /usr/bin/awk '
+NR<=120 && NF>=7 && $4~/^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$/ && $5~/^[0-9][0-9][0-9][0-9]$/ && $6~/^[a-z0-9]+[.][a-z]+$/ {
+    stamp=$2 " " $3 " " $4 " " $5
+    pri=$6
+    source=$7
+    sub(/(\[[0-9]+\])?:$/, "", source)
+    if ($7 !~ /:$/ || source !~ /^[a-zA-Z0-9._-]+$/ || length(source)>36) { source="system"; from=7 }
+    else from=8
+    text=""
+    for(i=from;i<=NF;i++) text=text (i==from?"":" ") $i
+    lower=tolower(text)
+    if (pri~/^auth(priv)?[.]/ || source~/^(dropbear|sshd)$/) {
+        if (lower~/failed|invalid|denied|rejected/) text="Sign-in attempt rejected"
+        else if (lower~/succeed|accepted|successful/) text="Sign-in accepted"
+        else if (lower~/exit|closed|disconnect|logout/) text="Session closed"
+        else text="Authentication event"
+    } else if (lower~/passw|passwd|psk|token|secret|authorization|cookie|bearer|session|key|credential|wifi[_-]?pass|user(name)?=|ssid|https?:|\/cgi-bin|[a-z0-9]@[a-z0-9]/) text="Sensitive details hidden"
+    gsub(/[^ -~]/,"?",text)
+    gsub(/[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+/,"[address]",text)
+    gsub(/[a-fA-F0-9]*:[a-fA-F0-9]*:[a-fA-F0-9:]+/,"[address]",text)
+    if (length(text)>260) text=substr(text,1,257) "..."
+    if (stamp~/^[a-zA-Z0-9 :]+$/ && length(stamp)<=24 && length(pri)<=26 && text!="")
+        print stamp "\t" pri "\t" source "\t" text
+}'

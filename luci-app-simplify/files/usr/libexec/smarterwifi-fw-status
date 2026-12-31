@@ -1,0 +1,10 @@
+#!/bin/sh
+# No input, no rule details. Check the two live firewall4 filter hooks.
+[ "$#" -eq 0 ] || exit 1
+[ -x /usr/sbin/nft ] || exit 1
+if /usr/sbin/nft list chain inet fw4 input 2>/dev/null | /bin/grep -q 'type filter hook input ' &&
+   /usr/sbin/nft list chain inet fw4 forward 2>/dev/null | /bin/grep -q 'type filter hook forward '; then
+    echo active
+else
+    echo missing
+fi

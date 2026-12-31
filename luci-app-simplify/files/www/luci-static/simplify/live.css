@@ -1,0 +1,106 @@
+.auth-error,#data-error{padding:14px 16px;background:var(--panel-top);border:1px solid var(--line);border-left:4px solid var(--danger);font-size:14px;border-radius:14px;margin:16px 0;text-align:left}
+.auth-error a,#data-error a, noscript a{text-decoration:underline}
+.plain-http{color:var(--warn)}
+.login-panel .field-wrap>button{color:var(--muted)}
+[data-act=expand]{display:none}
+@media(min-width:851px){.compact [data-act=expand]{display:inline-flex}}
+#maincontent{padding:0;margin:0;max-width:none}
+#dashboard .number{font-variant-numeric:tabular-nums;font-size:clamp(28px,21cqi,50px);white-space:normal;flex-wrap:wrap}
+#dashboard .metric{min-height:142px;overflow-wrap:anywhere}
+#dashboard .metric .eyebrow{display:flex;align-items:center;gap:6px}
+#dashboard h1{font-size:clamp(30px,3vw,42px)}
+#dashboard .hero{align-items:center}
+#dashboard .hero .eyebrow{letter-spacing:.75px}
+#dashboard .hero>div{max-width:100%;overflow-wrap:anywhere}
+#dashboard .facts{margin-top:16px}
+#dashboard .facts>div{gap:14px}
+#dashboard .facts>div>span:first-child{flex-shrink:0;max-width:50%}
+#dashboard .facts>div>span:last-child{max-width:69%;min-width:0}
+#dashboard .card h2{display:flex;align-items:center;gap:9px}
+#dashboard .traffic{grid-row:span 2;min-height:296px;display:flex;flex-direction:column}
+#dashboard .traffic .eyebrow{font-size:11px}
+#dashboard .track{border-radius:99px;width:100%;display:block;height:8px;background:var(--sunken);overflow:hidden}
+#dashboard .track i{display:block;height:100%;background:var(--accent-fill);border-radius:inherit}
+#dashboard .chart{position:relative;display:grid;place-items:center;min-height:134px;flex:1;isolation:isolate;overflow:hidden;background:repeating-linear-gradient(0deg,transparent,transparent calc(25% - 1px),var(--line) calc(25% - 1px),var(--line) 25%);margin-top:16px;border-block-end:1px solid var(--line)}
+#dashboard .chart svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+#dashboard .legend{flex-wrap:wrap;display:flex;gap:14px;margin:12px 0 4px;font-size:13px;align-items:center}
+#dashboard .legend span,#dashboard .key{display:flex;align-items:center;gap:6px}
+#dashboard .legend i{display:block;width:18px;height:3px;background:var(--accent-fill);border-radius:4px}
+#dashboard .legend span:nth-child(2) i{background:none;border-top:3px dashed var(--muted)}
+#dashboard .graph-scale{font-variant-numeric:tabular-nums;gap:12px;font-size:12px;align-items:baseline;margin-top:7px}
+#dashboard .loading{margin-top:26px}
+#dashboard .sub{margin-top:14px;font-size:14px;color:var(--muted)}
+#dashboard .link-name{font-weight:650;overflow-wrap:anywhere}
+#dashboard details summary{cursor:pointer;line-height:2.2;overflow-wrap:anywhere}
+#dashboard .labelled{flex-wrap:wrap;gap:8px}
+#dashboard details[open] summary{margin-bottom:8px}
+#dashboard .liveitem{padding-block:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#dashboard .liveitem:last-child{padding-bottom:0;border:0}
+#dashboard .liveitem .row{flex-wrap:wrap}
+#dashboard .liveitem span{min-width:0}
+#dashboard .stale{opacity:.7}
+.fine{font-size:13px;color:var(--muted);margin-top:24px;gap:10px;flex-wrap:wrap}
+body>.modal-overlay{display:none}
+body>.modal-overlay.active,body.modal-overlay-active>.modal-overlay,body.modal-overlay-active #modal_overlay{position:fixed;display:flex;inset:0;z-index:99;align-items:center;justify-content:center;background:#0009}
+.modal-overlay .modal,#modal_overlay .modal{background:var(--panel-top);box-shadow:var(--shadow);padding:24px;border-radius:18px;max-width:min(520px,95vw)}
+.modal-overlay .modal p,.modal-overlay .modal .right{margin-top:16px}
+#modal_overlay:not(.active){display:none}
+#state{background:var(--subtle)}
+#state .dot{margin-right:1px}
+@media(max-width:715px){#dashboard .traffic{grid-column:1/-1;min-height:225px}#dashboard .chart{min-height:110px}#dashboard .summary{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard .metric{min-height:132px}#dashboard .metric .number{font-size:clamp(24px,20cqi,38px)}.hero .btn{font-size:14px}.fine{font-size:12px}.login-panel .field-wrap>button{width:44px}}
+@media(min-width:851px) and (max-width:990px){.shell:not(.compact) .traffic{grid-column:1/-1}}
+@media(max-width:370px){#dashboard .metric .eyebrow{letter-spacing:0}#dashboard .metric .number{font-size:22px}#state{font-size:12px}.toolbar{gap:6px}}
+#wan-choice{max-width:min(260px,100%);background-color:var(--subtle);font-size:14px}
+#dashboard .summary .traffic .chart{min-width:0}
+#dashboard .metric{display:flex}
+.shell:not(.menushown)>.scrim{display:none}
+#dashboard .metric .number{gap:6px;font-weight:280}
+#dashboard .metric .small{font-weight:450}
+#dashboard .track{height:6px;margin:-6px 0}
+#dashboard .legend span{font-weight:550}
+#modal_overlay [role=dialog] .btn{cursor:pointer}
+body.modal-overlay-active #modal_overlay{display:flex}
+#maincontent .work{overflow-wrap:anywhere}
+#dashboard .traffic .graph-scale{flex-wrap:wrap}
+@media(max-width:410px){#dashboard .metric .number{font-size:clamp(20px,20cqi,28px)}#dashboard .metric{gap:10px}#dashboard .metric .small{min-height:0}}
+
+#nav nav{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#nav .navhead,#nav .endnav{flex:none}
+
+.toolbar a.iconbtn{display:inline-flex;align-items:center;justify-content:center}
+#dashboard .heroactions{max-width:100%}
+#dashboard .heroactions .btn{justify-content:center}
+#dashboard .spread:has(.link){flex-wrap:wrap}
+#dashboard .map-node{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0;width:min(31%,145px);font-size:15px}
+#dashboard .map-node .small{max-width:100%;overflow-wrap:anywhere}
+#dashboard a.map-node:hover .node{box-shadow:var(--shadow),inset 0 0 0 1px var(--line)}
+#dashboard .wire.idle:before{background:var(--status-unknown)}
+#dashboard .metric .eyebrow{flex-wrap:wrap}
+#refresh.rotating svg{animation:rotate 1s linear infinite}
+@media(max-width:550px){
+  #maincontent .toolbar #state{font-size:0;gap:0;padding:0;background:none;border:none}
+  #maincontent .toolbar #state .dot{margin-right:7px}
+  #dashboard .map-node{font-size:14px}
+  #dashboard .heroactions .btn{flex:1 1 auto;font-size:13px;padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){#refresh.rotating svg{animation:none}}
+
+/* Reuse the same network summary across settings, radios and device inventory. */
+#mobile{container-type:inline-size;min-width:0}
+#mobile .hero{align-items:center;gap:12px;margin-block:clamp(20px,3.3cqi,34px) 24px}
+#mobile .hero h1{margin:0;font-size:clamp(29px,4.5cqi,42px)}
+#mobile .hero .link{color:var(--ink)}
+#mobile #net-summary{display:grid;gap:22px}
+#mobile #net-summary,#devices #net-summary{margin-bottom:20px}
+#devices .device-links{flex-wrap:wrap;gap:10px 20px}
+#devices .device-links:empty{display:none}
+#wifi .ap-selector{margin-top:18px}
+#wifi .ap-summary .link{font-size:inherit;color:var(--ink);width:fit-content}
+#wifi #net-summary .ns-stats strong,#net-summary .ap-heading{overflow-wrap:anywhere}
+@container(max-width:760px){
+  #mobile .hero{margin-bottom:18px}
+  #mobile #net-summary{gap:16px}
+  #mobile #net-summary,#devices #net-summary{margin-bottom:14px}
+  #mobile .ns-stats,#devices .ns-stats{grid-template-columns:1fr .85fr 1.25fr}
+  #wifi .ns-stats{grid-template-columns:1fr 1.35fr .85fr}
+}

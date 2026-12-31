@@ -1,0 +1,17 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.apk
+*.bin
+*.img
+*.zip
+simplify-private/
+simplify-mock/
+state.json

@@ -1,0 +1,68 @@
+:is(#traffic,#notifications){container:monitor / inline-size;min-width:0;overflow-wrap:anywhere}
+:is(#traffic,#notifications) .hero{align-items:center;gap:12px;flex-wrap:wrap;margin-block:clamp(20px,3.3cqi,34px) 24px}
+:is(#traffic,#notifications) .hero h1{margin:0;font-size:clamp(29px,4.5cqi,42px)}
+:is(#traffic,#notifications) .link{color:var(--ink)}
+.rate-tools,.notify-actions,.rate-history .spread{flex-wrap:wrap;gap:14px}
+.rate-tools select,.notify-actions select{width:auto;min-width:0;max-width:100%}
+#traffic #net-summary{margin-bottom:clamp(14px,2.5cqi,20px)}
+@container monitor (max-width:760px){
+  #traffic .ns-stats{grid-template-columns:1.14fr 1.12fr .74fr}
+}
+#traffic-wan{min-width:min(210px,100%)}
+.rate-tools .row,.notify-actions .row{min-width:0;max-width:100%}
+.rate-cards{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.rate-card{container-type:inline-size}
+.rate-key{display:inline-block;width:27px;height:3px;background:var(--accent-fill);border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.tx .rate-key{border-top:3px dashed var(--muted);background:none;box-shadow:none}
+.rate-card .number{font-size:clamp(32px,14cqi,58px);margin:17px 0 21px;white-space:normal;flex-wrap:wrap}
+.rate-card .network-caption{margin-top:6px;gap:6px;flex-wrap:wrap}
+.rate-card strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.rate-history,.notify-panel,.rate-note{margin-top:18px}
+#traffic-chart{margin-block:16px}
+.rate-grid{height:clamp(170px,20cqi,235px);background:repeating-linear-gradient(0deg,transparent,transparent calc(25% - 1px),var(--line) calc(25% - 1px),var(--line) 25%);border-bottom:1px solid var(--line)}
+.rate-grid svg{width:100%;height:100%;display:block}
+.graph-scale,.rate-legend{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.graph-scale{margin-block:6px}
+.rate-legend,.rate-legend span,.graph-msg{display:flex;align-items:center;justify-content:center;gap:9px}
+.rate-legend{gap:20px}
+.graph-msg{height:clamp(205px,24cqi,270px);background:var(--soft);border-radius:var(--radius-well);padding:12px;text-align:center}
+.notify-actions{margin-bottom:18px}
+.notice-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:20px 0;border-top:1px solid var(--line)}
+.notice-row:last-child{padding-bottom:0}
+.notice-row.unread .network-glyph{background:var(--accent-fill);color:var(--on-accent)}
+.notice-row.unread::after{content:none}
+.notice-meta{flex-wrap:wrap;color:var(--muted);font-size:13px}
+.notice-meta strong{color:var(--warn)}
+.new-dot{width:8px;height:8px;border-radius:50%;background:var(--accent-fill);box-shadow:0 0 0 1px var(--line)}
+.notice-row h2{margin:5px 0 4px;font-size:18px}
+.notice-row.read h2{font-weight:500}
+.notice-links{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#notifications .notice-links button{color:var(--muted);min-height:28px}
+@container(max-width:730px){
+  .notice-row{grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px 14px}
+  .notice-links{grid-column:2;align-items:center;flex-direction:row;flex-wrap:wrap;gap:8px 18px}
+}
+@container monitor (max-width:545px){
+  #traffic-wan,.rate-tools .row,.notify-actions .row{width:100%}
+  #traffic-range,.notify-actions select{flex:1}
+  .rate-cards{gap:12px}
+  .rate-card{padding:14px}
+  .rate-card .eyebrow{font-size:10px;letter-spacing:.35px;gap:5px}
+  .rate-card .number{font-size:clamp(22px,24cqi,34px);gap:5px;margin-block:12px}
+  .rate-card .network-caption{font-size:13px;display:grid;gap:0}
+  .rate-card .rate-key{display:none}
+  .rate-card .number small{font-size:12px}
+  .notify-actions select{font-size:14px;padding-inline:9px 20px}
+  .notice-row .network-glyph{width:36px;height:36px}
+}
+@container monitor (max-width:380px){
+  .notify-actions .row{display:grid;grid-template-columns:minmax(0,1fr)}
+  .notify-actions select{width:100%;font-size:16px}
+  .notice-row{display:block}
+  .notice-row .network-glyph{display:none}
+  .notice-links{margin-top:10px}
+  .rate-card .eyebrow svg{display:none}
+}
+@media(max-width:470px){
+  #maincontent:is([data-page=traffic],[data-page=notifications]) #state{font-size:0;gap:0;padding:0;background:none;border:0}
+}

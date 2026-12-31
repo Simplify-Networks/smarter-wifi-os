@@ -1,0 +1,10 @@
+{
+  "luci-app-simplify-registration": {
+    "description": "Use the optional local Smarter WiFi registration service",
+    "write": {
+      "ubus": {
+        "simplify.registration": ["call"]
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{% if (simplify_page): %}
+{%
+    http.prepare_content('text/html; charset=UTF-8');
+    http.header('Cache-Control', 'no-store');
+    http.header('Referrer-Policy', 'no-referrer');
+    http.header('X-Frame-Options', 'SAMEORIGIN');
+    http.header('X-Content-Type-Options', 'nosniff');
+    http.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    http.header('Content-Security-Policy', "base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; connect-src 'self'");
+    let screen = ctx.path?.[2] || 'dashboard';
+%}
+<!doctype html>
+<html lang="{{ dispatcher.lang }}" data-theme="frost" data-accent="lime" data-surface="standard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ simplify_page == 'login' ? _('Sign in') : (simplify_title || _('Dashboard')) }} · Smarter WiFi OS</title>
+<link rel="icon" href="/luci-static/simplify/assets/simplify-mark.svg">
+<link rel="stylesheet" href="/luci-static/simplify/assets/fonts.css">
+<link rel="stylesheet" href="/luci-static/simplify/assets/tokens.css">
+<link rel="stylesheet" href="/luci-static/simplify/ui.css">
+<link rel="stylesheet" href="/luci-static/simplify/live.css">
+<script src="/luci-static/simplify/assets/icons.js"></script>
+<script src="/luci-static/simplify/segments.js"></script>
+<script src="/luci-static/simplify/appearance.js"></script>
+{% if (simplify_page == 'dashboard'): %}
+{% for (sheet in [
+    ['network',screen != 'dashboard'],
+    ['registration',screen == 'wifi'],
+    ['settings',!(screen in ['dashboard','support','mesh'])],
+    ['connections',screen in ['mobile','mesh']],
+    ['security',screen in ['firewall','forwarding','access']],
+    ['access',screen == 'access'],
+    ['guest',screen == 'guest'],
+    ['qos',screen == 'qos'],
+    ['system',screen == 'system' || screen in ['firmware','backup','restore']],
+    ['maintenance',screen in ['firmware','backup','restore']],
+    ['diagnostics',screen in ['logs','diagnostics']],
+    ['host-tools',screen == 'system'],
+    ['monitoring',screen in ['traffic','notifications']]
+]): %}
+{% if (sheet[1]): %}<link rel="stylesheet" href="/luci-static/simplify/{{ sheet[0] }}.css">{% endif %}
+{% endfor %}
+<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+<script src="{{ resource }}/cbi.js"></script>
+{% endif %}
+<link rel="stylesheet" href="/luci-static/simplify/surface.css">
+{% if (simplify_page == 'dashboard'): %}<link rel="stylesheet" href="/luci-static/simplify/your-wifi.css">{% endif %}
+{% if (simplify_page == 'dashboard' && screen == 'support'): %}
+<link rel="stylesheet" href="/luci-static/simplify/claudia.css">
+{% endif %}
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="neon-paint" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="neon-stroke" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="22" y2="0">
+    <stop offset="0%" stop-color="#F84141" style="--mix:0%"/>
+    <stop offset="14%" stop-color="#F98928" style="--mix:14%"/>
+    <stop offset="29%" stop-color="#E0507A" style="--mix:29%"/>
+    <stop offset="44%" stop-color="#9966FF" style="--mix:44%"/>
+    <stop offset="60%" stop-color="#3485FA" style="--mix:60%"/>
+    <stop offset="74%" stop-color="#00C2FF" style="--mix:74%"/>
+    <stop offset="87%" stop-color="#20C4BC" style="--mix:87%"/>
+    <stop offset="100%" stop-color="#3BB755" style="--mix:100%"/>
+  </linearGradient>
+  <filter id="neon-edge" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="rim"/>
+    <feFlood flood-color="#131416" flood-opacity=".80"/>
+    <feComposite in2="rim" operator="in"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter></defs>
+</svg>
+{% else %}
+{% include('themes/bootstrap/header', {media:'/luci-static/bootstrap', theme:'bootstrap'}) %}
+{% endif %}

@@ -1,0 +1,36 @@
+{
+  "luci-app-simplify-firewall": {
+    "description": "Read firewall hook status and local devices, validate firewall configuration and undo pending edits",
+    "read": {
+      "ubus": {
+        "network.interface": [
+          "dump"
+        ],
+        "luci-rpc": [
+          "getDHCPLeases"
+        ],
+        "file": [
+          "exec"
+        ]
+      },
+      "file": {
+        "/usr/libexec/smarterwifi-fw-status": [
+          "exec"
+        ]
+      }
+    },
+    "write": {
+      "ubus": {
+        "uci": [
+          "rollback",
+          "revert"
+        ]
+      },
+      "file": {
+        "/sbin/fw4 check": [
+          "exec"
+        ]
+      }
+    }
+  }
+}

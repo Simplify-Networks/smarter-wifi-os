@@ -1,0 +1,14 @@
+{
+  "admin/simplify/wifi/reveal": {
+    "action": {
+      "type": "function",
+      "module": "luci.controller.admin.simplify",
+      "function": "reveal",
+      "post": true
+    },
+    "auth": { "methods": [ "cookie:sysauth_https" ] },
+    "depends": {
+      "acl": [ "luci-app-simplify-registration", "luci-app-simplify-wifi", "luci-mod-network-config" ]
+    }
+  }
+}

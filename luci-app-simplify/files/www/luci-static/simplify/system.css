@@ -1,0 +1,102 @@
+/* System editor — NEON 1.5 controls shared with the WAN and firewall views. */
+#system{container-type:inline-size;min-width:0}
+#system .hero{align-items:center;gap:12px;margin-block:clamp(20px,3.3cqi,34px) 24px}
+#system .hero h1{margin:0;font-size:clamp(29px,4.5cqi,42px)}
+#system .hero .link{color:var(--ink)}
+#system .ntp-title{padding-bottom:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#system .ntp-title h2{padding:0;border:0}
+#system .ntp-title .pill{font-size:12px;padding-block:2px}
+#system .ns-field{margin-bottom:0;display:block}
+#system .ns-note,#router-time{font-variant-numeric:tabular-nums}
+#system .ns-note{font-size:14px}
+#system .ns-stats strong{white-space:nowrap}
+#system .ns-stats>div{justify-items:start}
+#system .ns-related{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#system .ns-related:empty{display:none}
+#system .wifi-actions .row{flex-wrap:wrap}
+#system .wifi-actions .btn{min-height:44px}
+#system-draft:empty{display:none}
+#system-draft:empty+.row{margin-left:auto}
+#system-error{margin-top:18px;padding:14px 18px;border-radius:var(--radius-control);background:var(--panel-top);border:1px solid var(--line);border-left:4px solid var(--danger)}
+#ntp-servers{display:block;margin-top:7px;line-height:1.5;resize:vertical;min-height:88px}
+#ntp-servers:focus-visible{outline:var(--focus-width) solid var(--focus);outline-offset:var(--focus-offset)}
+#ntp-servers:disabled{background:var(--soft)}
+@container(max-width:760px){
+  #system .hero{margin-bottom:18px}
+  #system .ns-stats{grid-template-columns:1.3fr 1fr 1fr}
+  #system .ns-stats>div{padding-inline:2.2cqi}
+  #system .ns-stats>div:first-child{padding-left:0}
+  #system .ns-stats>div:last-child{padding-right:0}
+  #ntp-servers{font-size:16px}
+}
+@container(max-width:540px){
+  #system .ntp-title{padding-bottom:14px}
+  #system .wifi-actions .btn{font-size:14px;padding:9px 14px}
+  #system .ns-related a{font-size:13px}
+}
+@container(max-width:370px){
+  #system .ns-stats{grid-template-columns:1.35fr 1.08fr 1fr}
+  #system .ns-stats strong{font-size:12px;white-space:normal}
+  #system .ns-stats .eyebrow{font-size:8px;letter-spacing:.25px}
+  #system .wifi-actions .row{gap:8px}
+  #system .ns-note{font-size:13px}
+}
+@media(max-width:430px){
+  #maincontent[data-page=system] #state{font-size:0;padding:0;border:0;gap:0;background:none}
+  #maincontent[data-page=system] #state .dot{margin-right:8px}
+}
+
+/* NEON 1.5 · administration and maintenance */
+#system .hero{flex-wrap:wrap}
+#system [data-segment="system-tab"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin:20px 0}
+#system [data-segment="system-tab"]>button{min-height:40px;padding:7px 8px;font-size:15px}
+#system .system-panel{min-width:0}
+#system .system-panel>.ns-grid,#system-form>.ns-grid{margin-top:0}
+#sys-account .admin-identity{display:grid;gap:6px}
+#sys-account .admin-identity strong{font-size:22px;font-weight:500;overflow-wrap:anywhere}
+#sys-account .ns-note{align-items:flex-start;flex-wrap:nowrap}
+#sys-account .ns-note .link{width:fit-content;font-size:14px;margin-top:4px}
+#sys-account .admin-fields{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#sys-account .admin-fields label{display:block;margin-bottom:7px}
+#sys-account .admin-secret{position:relative;min-width:0}
+#system .admin-secret input{width:100%;margin:0;padding-right:48px}
+#system .admin-secret .iconbtn{position:absolute;top:50%;right:5px;transform:translateY(-50%);height:36px;width:36px}
+#sys-account .admin-guidance{display:flex;gap:4px 14px;justify-content:space-between;flex-wrap:wrap;margin-top:-12px;font-size:13px;color:var(--muted)}
+#password-quality{color:var(--ink)}
+#system .admin-buttons{gap:10px;flex-wrap:wrap}
+#system .admin-buttons .btn{min-height:44px}
+#password-error{margin:0;font-size:14px}
+#sys-account .admin-card>.network-caption,#system .admin-operation p{line-height:1.6;margin:0;font-size:15px}
+#system .admin-sync{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#system .admin-sync>div{display:grid;gap:3px;font-size:13px;color:var(--muted);margin-right:auto}
+#system .admin-sync strong{color:var(--ink);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+#system .admin-sync button{font-size:14px;padding-inline:15px}
+#system .admin-operation{display:grid;justify-items:start;gap:10px}
+#system .admin-operation h3{font-size:17px;font-weight:600;line-height:1.4;margin:0}
+#system .admin-operation+.admin-operation,#system .admin-card .admin-route+.admin-route{border-top:1px solid var(--line);padding-top:18px}
+#system .admin-operation .btn{margin-top:4px}
+#system .admin-caution:enabled{color:var(--ink);border-color:color-mix(in srgb,var(--bad) 65%,var(--line))}
+#system .admin-route{display:flex;align-items:flex-start;gap:14px;min-width:0}
+#system .admin-route>svg{margin-top:3px}
+#system .admin-route>div{min-width:0;flex:1}
+#system .admin-route a{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;font-size:17px;line-height:1.4;font-weight:600;white-space:normal;color:var(--ink)}
+#system .admin-route p{margin:4px 0 0;font-size:14px;line-height:1.5}
+#system .admin-shortcuts{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#system .admin-shortcuts .admin-route{padding:20px 22px;border-radius:var(--radius-well);border:1px solid var(--line);background:var(--soft)}
+#system .admin-shortcuts:empty{display:none}
+@container (max-width:760px){
+  #system [data-segment="system-tab"]{margin:16px 0}
+  #system [data-segment="system-tab"]>button{font-size:14px;padding-inline:4px}
+  #system .admin-shortcuts{grid-template-columns:minmax(0,1fr);gap:12px}
+}
+@container (max-width:480px){
+  #system [data-segment="system-tab"]{grid-template-columns:1fr 1fr}
+  #system [data-segment="system-tab"]>button{min-height:42px}
+  #system .admin-buttons .btn{font-size:14px;padding-inline:14px}
+  #system .admin-route{gap:10px}
+  #system .admin-route a{font-size:16px}
+}
+@container (max-width:340px){
+  #system .admin-buttons>*{width:100%}
+  #system .admin-sync .btn{width:100%}
+}

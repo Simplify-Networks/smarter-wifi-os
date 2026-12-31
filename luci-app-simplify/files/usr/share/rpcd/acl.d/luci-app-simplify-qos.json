@@ -1,0 +1,14 @@
+{
+  "luci-app-simplify-qos": {
+    "description": "Inspect WAN queue status and configure SQM traffic shaping",
+    "read": {
+      "ubus": { "file": ["exec"], "uci": ["get", "changes"] },
+      "file": { "/usr/libexec/smarterwifi-qos-status": ["exec"] },
+      "uci": ["sqm"]
+    },
+    "write": {
+      "ubus": { "uci": ["set", "apply", "confirm", "rollback", "revert"] },
+      "uci": ["sqm"]
+    }
+  }
+}

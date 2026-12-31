@@ -1,0 +1,16 @@
+{
+  "luci-app-simplify-diagnostics": {
+    "description": "Read interface status and run fixed local connectivity checks",
+    "read": {
+      "ubus": { "network.interface": ["dump"], "file": ["exec"] },
+      "file": { "/usr/libexec/smarterwifi-diagnostics": ["exec"] }
+    }
+  },
+  "luci-app-simplify-logs": {
+    "description": "Read recent system log messages with common sensitive details masked",
+    "read": {
+      "ubus": { "file": ["exec"] },
+      "file": { "/usr/libexec/smarterwifi-diagnostics-logs": ["exec"] }
+    }
+  }
+}

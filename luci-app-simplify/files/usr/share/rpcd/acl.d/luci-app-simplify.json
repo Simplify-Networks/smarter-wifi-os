@@ -1,0 +1,14 @@
+{
+  "luci-app-simplify": {
+    "description": "Read system, uplink, wireless and DHCP status for Smarter WiFi OS",
+    "read": {
+      "ubus": {
+        "system": ["board", "info"],
+        "network.interface": ["dump"],
+        "network.device": ["status"],
+        "iwinfo": ["devices", "info", "assoclist"],
+        "luci-rpc": ["getDHCPLeases"]
+      }
+    }
+  }
+}

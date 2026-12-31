@@ -1,0 +1,13 @@
+{
+  "luci-app-simplify-wifi": {
+    "description": "Read supported Wi-Fi channels and map radios and undo pending session changes",
+    "read": {
+      "ubus": {
+        "iwinfo": [ "freqlist", "phyname" ]
+      }
+    },
+    "write": {
+      "ubus": { "uci": ["rollback", "revert"] }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "smarter-wifi-os-preview-tests",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:ui && npm run test:service",
+    "test:ui": "cd luci-app-simplify && node --test tests/*.test.cjs tests/registration-luci.cjs",
+    "test:service": "cd luci-app-simplify && python3 -B -m unittest discover -s tests -p 'registration*test.py' && python3 -B tests/contract-parity.py"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  },
+  "license": "Apache-2.0"
+}

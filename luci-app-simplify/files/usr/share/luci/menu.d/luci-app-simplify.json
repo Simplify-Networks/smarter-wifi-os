@@ -1,0 +1,257 @@
+{
+  "admin/simplify": {
+    "title": "Smarter WiFi OS",
+    "order": 5,
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify"
+      ]
+    }
+  },
+  "admin/simplify/support": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify"
+      ]
+    }
+  },
+  "admin/simplify/host": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-wifi",
+        "luci-mod-network-config",
+        "luci-app-simplify-registration"
+      ]
+    }
+  },
+  "admin/simplify/mobile": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify"
+      ]
+    }
+  },
+  "admin/simplify/mesh": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify"
+      ]
+    }
+  },
+  "admin/simplify/wifi": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-wifi",
+        "luci-mod-network-config"
+      ]
+    }
+  },
+  "admin/simplify/devices": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-devices"
+      ]
+    }
+  },
+  "admin/simplify/internet": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-network",
+        "luci-mod-network-config"
+      ]
+    }
+  },
+  "admin/simplify/network": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-network",
+        "luci-mod-network-config"
+      ]
+    }
+  },
+  "admin/simplify/firewall": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-firewall",
+        "luci-app-firewall"
+      ]
+    }
+  },
+  "admin/simplify/forwarding": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-firewall",
+        "luci-app-firewall"
+      ]
+    }
+  },
+  "admin/simplify/system": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-system",
+        "luci-mod-system-config"
+      ]
+    }
+  },
+  "admin/simplify/firmware": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-mod-system-flash"
+      ]
+    }
+  },
+  "admin/simplify/backup": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-mod-system-flash"
+      ]
+    }
+  },
+  "admin/simplify/restore": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-mod-system-flash"
+      ]
+    }
+  },
+  "admin/simplify/guest": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-guest",
+        "luci-mod-network-config",
+        "luci-app-firewall"
+      ]
+    }
+  },
+  "admin/simplify/access": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-firewall",
+        "luci-app-firewall"
+      ]
+    }
+  },
+  "admin/simplify/qos": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-qos"
+      ]
+    }
+  },
+  "admin/simplify/traffic": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify"
+      ]
+    }
+  },
+  "admin/simplify/diagnostics": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-diagnostics"
+      ]
+    }
+  },
+  "admin/simplify/logs": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify-logs"
+      ]
+    }
+  },
+  "admin/simplify/notifications": {
+    "action": {
+      "type": "template",
+      "path": "simplify/dashboard"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-simplify"
+      ]
+    }
+  }
+}

@@ -1,0 +1,63 @@
+/* NEON 1.5 · local system maintenance */
+.system-links{flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+:is(#firmware,#backup,#restore){container-type:inline-size;min-width:0;overflow-wrap:anywhere}
+:is(#firmware,#backup,#restore) .hero{align-items:center;gap:12px;margin-block:clamp(20px,3.3cqi,34px) 24px}
+:is(#firmware,#backup,#restore) .hero h1{margin:0;font-size:clamp(29px,4.5cqi,42px)}
+:is(#firmware,#backup,#restore) .hero .link{color:var(--ink)}
+:is(#firmware,#backup,#restore) .ns-related{border-top:1px solid var(--line);margin-top:22px;flex-wrap:wrap}
+:is(#firmware,#backup,#restore) .ns-stats>div{padding-inline:clamp(12px,2cqi,32px)}
+:is(#firmware,#backup,#restore) .ns-stats>div:last-child{padding-right:0}
+:is(.file-card,.export,.prep) h2{border-bottom:1px solid var(--line);padding-bottom:18px}
+.drop-zone,.archive-cover{position:relative;display:flex;flex-direction:column;text-align:center;justify-content:center;align-items:center;gap:4px;padding:22px 14px;min-height:170px;flex:1;background:var(--soft);border-radius:var(--radius-card);border:1.5px dashed color-mix(in srgb,var(--muted) 50%,transparent);font-weight:500}
+.drop-zone strong,.archive-cover strong{font-size:17px;font-weight:600;max-width:100%}
+.drop-zone{cursor:pointer}
+.archive-cover,.drop-zone.selected{background:linear-gradient(145deg,color-mix(in srgb,var(--accent-soft) 45%,var(--soft)),var(--soft));border:1px solid var(--line)}
+.drop-zone:hover,.drop-zone.over,.drop-zone:focus-within{background:var(--accent-soft);border-color:var(--ink)}
+.drop-zone input[type=file]{width:100%;height:100%;inset:0;position:absolute;opacity:0;cursor:pointer;margin:0}
+.upload-icon{display:grid;place-items:center;background:var(--card);border-radius:20px;width:56px;height:56px;color:var(--brand-blue);box-shadow:var(--card-shadow);margin-bottom:9px}
+.file-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.file-actions .btn{display:inline-flex;gap:9px;align-items:center;justify-content:center;margin-left:auto}
+.file-actions .link{font-size:14px}
+.prep-step{align-items:flex-start;gap:14px}
+.prep-step>span{display:grid;place-items:center;border-radius:14px;width:40px;height:40px;background:var(--soft);flex:none}
+.prep-step strong{font-size:15px;font-weight:650}
+.prep-step p{margin-top:3px}
+#file-error{margin-top:20px;padding:14px 18px;border-radius:var(--radius-control);border-left:4px solid var(--danger);background:var(--panel-top)}
+.file-inventory{margin-top:20px}
+.file-inventory header{margin-bottom:18px;flex-wrap:wrap}
+.file-inventory .find{display:block;margin-bottom:12px}
+.path-list{max-height:315px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.path-list>div{border-top:1px solid var(--line);padding:12px 0;display:flex;align-items:center;gap:12px;font:500 13px/1.6 var(--mono);overflow-wrap:anywhere}
+.path-list>div svg{color:var(--muted)}
+.review-file{display:grid;gap:16px;font-size:14px;grid-template-columns:minmax(0,1fr)}
+.review-file .ns-well{gap:5px;grid-template-columns:minmax(0,1fr)}
+.review-file .ns-well span{font-size:13px;color:var(--muted)}
+.review-file .ns-well code{font:500 13px/1.55 var(--sui-font-mono);max-width:32ch;word-break:break-all;user-select:all}
+.review-file label{font-size:14px;margin:0}
+.review-file .acknowledgement{font-weight:500;align-items:flex-start;cursor:pointer}
+.acknowledgement input{margin:2px 0 0;flex:none;width:18px;height:18px;accent-color:var(--ink)}
+.checked-file{color:var(--good);font-weight:650}
+.restore-paths summary{cursor:pointer;font-weight:600}
+.restore-paths .path-list{margin-top:8px;max-height:160px}
+#details:has(.review-file){width:min(550px,calc(100% - 24px))}
+#details .review-file .toggle-row{min-height:auto}
+#details .review-file .network-caption{margin-top:-10px}
+.operation-progress{width:100%;accent-color:var(--brand-blue);height:8px;margin-top:14px}
+@container(max-width:760px){
+  :is(#firmware,#backup,#restore) .ns-stats{grid-template-columns:1.15fr .92fr .92fr}
+  :is(#firmware,#backup,#restore) .ns-stats>div{padding-inline:3cqi}
+  :is(#firmware,#backup,#restore) .ns-stats>div:first-child{padding-left:0}
+}
+@container(max-width:480px){
+  .file-actions .btn{width:100%}
+  .file-actions .link{margin-inline:auto}
+  .drop-zone,.archive-cover{min-height:150px}
+  .prep-step{gap:11px}
+  .prep-step>span{width:34px;height:34px;border-radius:12px}
+  .file-inventory .pill{font-size:12px}
+  .file-inventory .find input{font-size:16px}
+}
+@media(max-width:450px){
+  #maincontent:is([data-page=firmware],[data-page=backup],[data-page=restore]) #state{font-size:0;padding:0;gap:0;background:none;border:none}
+  #maincontent:is([data-page=firmware],[data-page=backup],[data-page=restore]) #state i{margin-right:10px}
+}

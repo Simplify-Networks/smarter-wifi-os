@@ -1,0 +1,19 @@
+#host-tools{min-width:0}
+#host-form{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#host-form .segment{justify-self:start}
+#host-form .link{justify-self:start}
+#host-form .host-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+#host-run{min-height:46px;min-width:100px}
+#host-status,#host-form .network-caption{font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+#host-status:empty{display:none}
+#host-status.host-error{color:var(--bad)}
+#host-output{max-height:18rem;margin:0;padding:16px;border:1px solid var(--line);background:var(--sunken);border-radius:var(--radius-well);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,monospace;unicode-bidi:plaintext}
+@container(max-width:480px){
+  #host-form .host-entry{grid-template-columns:minmax(0,1fr)}
+  #host-form .segment{width:100%}
+  #host-form .segment button{padding-inline:5px}
+  #system #host-target{font-size:16px}
+}
+@container(max-width:360px){
+  #host-form .segment button{padding-inline:2px;font-size:12px}
+}

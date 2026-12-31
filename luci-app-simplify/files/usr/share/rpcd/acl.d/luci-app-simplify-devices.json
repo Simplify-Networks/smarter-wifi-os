@@ -1,0 +1,16 @@
+{
+  "luci-app-simplify-devices": {
+    "description": "Read wireless associations, local neighbours and DHCP lease status",
+    "read": {
+      "ubus": {
+        "network.interface": ["dump"],
+        "iwinfo": ["devices", "info", "assoclist"],
+        "luci-rpc": ["getDHCPLeases"],
+        "file": ["exec"]
+      },
+      "file": {
+        "/sbin/ip neigh show": ["exec"]
+      }
+    }
+  }
+}

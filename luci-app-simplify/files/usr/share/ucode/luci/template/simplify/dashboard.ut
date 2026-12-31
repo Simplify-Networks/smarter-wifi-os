@@ -1,0 +1,158 @@
+{%
+    let pages = { dashboard:'Dashboard', host:'Your Smarter WiFi', support:'Ask Claudia', mobile:'Mobile network', mesh:'Mesh Wi-Fi', internet:'Internet (WAN)', wifi:'Wi-Fi settings', devices:'Connected devices', network:'Network settings', firewall:'Firewall', forwarding:'Port forwarding', system:'System settings', firmware:'Firmware upgrade', backup:'Backup', restore:'Restore', guest:'Guest Wi-Fi', access:'Access control', qos:'Quality of service', traffic:'Traffic monitor', diagnostics:'Diagnostics', logs:'System log', notifications:'Notifications' };
+    let view = (ctx.path?.[2] in keys(pages)) ? ctx.path[2] : 'dashboard';
+    let title = pages[view];
+    let net_page = view == 'network' || view == 'internet';
+    let security_page = view == 'firewall' || view == 'forwarding' || view == 'access';
+    let groups = ctx.authacl?.['access-group'] || {};
+    let can_wifi = !!groups['luci-app-simplify-wifi'] && !!groups['luci-mod-network-config'];
+    let can_host = can_wifi && !!groups['luci-app-simplify-registration'];
+    let can_network = !!groups['luci-app-simplify-network'] && !!groups['luci-mod-network-config'];
+    let can_firewall = !!groups['luci-app-simplify-firewall'] && !!groups['luci-app-firewall'];
+    let can_guest = !!groups['luci-app-simplify-guest'] && !!groups['luci-mod-network-config'] && !!groups['luci-app-firewall'];
+    let can_qos = !!groups['luci-app-simplify-qos'];
+    let can_diag = !!groups['luci-app-simplify-diagnostics'];
+    let can_logs = !!groups['luci-app-simplify-logs'];
+    let can_system = !!groups['luci-app-simplify-system'] && !!groups['luci-mod-system-config'];
+    let can_flash = !!groups['luci-mod-system-flash'];
+    let maintenance = view == 'firmware' || view == 'backup' || view == 'restore';
+    let can_devices = !!groups['luci-app-simplify-devices'];
+%}
+{% include('header', {theme:'simplify', media:'/luci-static/simplify', simplify_page:'dashboard', simplify_title:title}) %}
+{% import { getuid, getspnam } from 'luci.core'; %}
+<div id="maincontent" data-page="{{ view }}"{% if (view == 'system'): %} data-account="{{ entityencode(ctx.authuser || '', true) }}" data-initial="{{ getuid() == 0 && getspnam('root')?.pwdp === '' ? '1' : '0' }}"{% endif %}>
+<div class="shell">
+  <button class="scrim" tabindex="-1" data-act="menu" aria-label="Close menu"></button>
+  <aside id="nav">
+    <div class="navhead spread">
+      <div><span class="brand" role="img" aria-label="Simplify"></span><span class="mark" role="img" aria-label="Simplify"></span><span class="nav-title">Smarter WiFi OS</span></div>
+      <button type="button" class="iconbtn" data-act="collapse" aria-expanded="true" aria-label="Collapse sidebar"><i data-icon="panel-left-close"></i></button>
+      <button type="button" class="iconbtn" data-act="menu" aria-label="Close navigation"><i data-icon="x"></i></button>
+    </div>
+    <nav aria-label="Router navigation">
+    {% for (section in [
+      ['Overview', [
+        ['dashboard','layout-dashboard','Dashboard',true]
+      ]],
+      ['Smarter WiFi', [
+        ['support','sparkles','Ask Claudia',true],
+        ['host','wifi-plus','Your Smarter WiFi',can_host]
+      ]],
+      ['Connection', [
+        ['internet','globe','Internet',can_network],
+        ['mobile','antenna','Mobile network',true],
+        ['mesh','waypoints','Mesh Wi-Fi',true],
+        ['wifi','wifi','Wi-Fi',can_wifi]
+      ]],
+      ['Manage', [
+        ['devices','monitor-smartphone','Devices',can_devices],
+        ['network','network','Network',can_network],
+        ['firewall','shield-check','Firewall',can_firewall],
+        ['forwarding','route','Port forwarding',can_firewall]
+      ]],
+      ['Family & guests', [
+        ['guest','tickets','Guest Wi-Fi',can_guest],
+        ['access','user-round-check','Access control',can_firewall],
+        ['qos','gauge','Quality of service',can_qos]
+      ]],
+      ['Monitoring', [
+        ['traffic','chart-area','Traffic monitor',true],
+        ['diagnostics','activity','Diagnostics',can_diag],
+        ['logs','logs','System log',can_logs],
+        ['notifications','bell','Notifications',true]
+      ]],
+      ['System', [
+        ['system','settings','System settings',can_system],
+        ['firmware','cpu','Firmware upgrade',can_flash],
+        ['backup','archive','Backup',can_flash],
+        ['restore','history','Restore',can_flash]
+      ]]
+    ]): %}
+      {% let visible = filter(section[1], item => item[3]); %}
+      {% if (length(visible)): %}
+      <div class="navset"><div class="eyebrow">{{ entityencode(section[0]) }}</div>
+        {% for (item in visible): %}
+        <a class="navlink" data-view="{{ item[0] }}" href="{{ dispatcher.build_url(item[0] == 'dashboard' ? 'admin/simplify' : 'admin/simplify/' + item[0]) }}" {% if (view == item[0]): %}aria-current="page"{% endif %} title="{{ item[2] }}" aria-label="{{ item[2] }}"><i data-icon="{{ item[1] }}"></i><span>{{ item[2] }}</span></a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+    <div class="navset"><div class="eyebrow">OpenWrt LuCI</div>
+    {% for (item in [
+      ['admin/status/overview','activity','Status'],
+      ['admin/network/network','waypoints','Interfaces'],
+      ['admin/network/wireless','antenna','Advanced wireless'],
+      ['admin/network/dhcp','logs','DHCP and DNS'],
+      ['admin/network/firewall','shield','Advanced firewall'],
+      ['admin/network/diagnostics','activity','Advanced diagnostics'],
+      ['admin/system/system','settings','Advanced system'],
+      ['admin/system/flash','hard-drive','Advanced maintenance']
+    ]): %}
+      {% if (dispatcher.lookup(item[0])?.node?.satisfied): %}
+      <a class="navlink" href="{{ dispatcher.build_url(item[0]) }}" title="{{ item[2] }}" aria-label="{{ item[2] }}"><i data-icon="{{ item[1] }}"></i><span>{{ item[2] }}</span></a>
+      {% endif %}
+    {% endfor %}
+    </div></nav>
+    <div class="endnav">
+      <button class="navlink" data-look title="Appearance" aria-label="Appearance"><i data-icon="palette"></i><span>Appearance</span><i class="swatch"></i></button>
+      <button type="button" id="signout" data-logout="{{ dispatcher.build_url('admin/logout') }}" class="navlink" title="Sign out" aria-label="Sign out" aria-haspopup="dialog"><i data-icon="log-out"></i><span>Sign out</span></button>
+    </div>
+  </aside>
+  <main class="work">
+    <div class="spread toolbar">
+      <div class="row">
+        <button type="button" class="iconbtn" data-act="menu" aria-controls="nav" aria-expanded="false" aria-label="Open navigation"><i data-icon="menu"></i></button>
+        <button type="button" class="iconbtn" data-act="expand" aria-expanded="false" aria-label="Expand sidebar"><i data-icon="panel-left-open"></i></button>
+        <span class="crumb muted">Router &nbsp; / </span><span class="current">{{ title }}</span>
+      </div>
+      <div class="row commands">{% if (can_host): %}<div id="host-account" role="group" aria-label="Smarter WiFi account"></div>{% endif %}<span class="pill" id="state">Connecting</span><span class="separator"></span>
+      <button type="button" id="refresh" class="iconbtn" aria-label="Refresh readings" title="Refresh readings"><i data-icon="refresh-cw"></i></button>
+      <a class="iconbtn" href="{{ dispatcher.build_url('admin/simplify/notifications') }}" aria-label="View notifications" title="Notifications"><i data-icon="bell"></i></a></div>
+    </div>
+    <div class="workspace">
+      {% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+      <div role="alert" class="auth-error">This router has no root password. <a href="{{ dispatcher.build_url('admin/system/admin') }}">Set a password in LuCI</a>.</div>
+      {% endif %}
+      <noscript>Enable JavaScript for live readings or <a href="{{ dispatcher.build_url('admin/status/overview') }}">open LuCI status</a>.</noscript>
+      <div id="data-error" role="alert" hidden></div>
+      <div id="{{ view }}"><section class="card loading">Reading your router…</section></div>
+      <footer class="spread fine"><span>Smarter WiFi OS · LuCI</span><span id="updated"></span></footer>
+    </div>
+  </main>
+</div>
+</div>
+<dialog id="appearance" aria-labelledby="look-title"></dialog>
+<dialog id="details" aria-labelledby="details-title"></dialog>
+<div id="toast" role="status"></div>
+<script src="/luci-static/simplify/shell.js"></script>
+{% if (!(view in ['dashboard','host','wifi','devices','support','mobile','mesh'])): %}<script src="/luci-static/simplify/settings.js"></script>{% endif %}
+{% if (security_page): %}
+<a hidden id="advanced-rules" href="{{ dispatcher.build_url('admin/network/firewall/rules') }}"></a>
+<a hidden id="advanced-forwards" href="{{ dispatcher.build_url('admin/network/firewall/forwards') }}"></a>
+<script src="/luci-static/simplify/security.js"></script>
+{% endif %}
+{% if (view == 'system'): %}
+<script src="/luci-static/simplify/host-tools.js"></script>
+<script src="/luci-static/simplify/admin-panel.js"></script>
+{% endif %}
+{% if (can_wifi): %}
+<script src="/luci-static/simplify/registration-ui.js"></script>
+{% endif %}
+{% if (can_host): %}
+<script src="/luci-static/simplify/your-wifi.js"></script>
+<script src="/luci-static/simplify/host.js"></script>
+{% endif %}
+{% if (view == 'host'): %}
+{% elif (view == 'support'): %}
+<script src="/luci-static/simplify/claudia-answers.js"></script>
+<script src="/luci-static/simplify/claudia.js"></script>
+<script src="/luci-static/simplify/support.js"></script>
+{% elif (view in ['mobile','mesh']): %}
+<script src="/luci-static/simplify/connections.js"></script>
+{% elif (maintenance): %}
+<script src="/luci-static/simplify/maintenance.js"></script>
+{% else %}
+<script src="/luci-static/simplify/{{ view }}.js"></script>
+{% if (view == 'wifi'): %}<script src="/luci-static/simplify/hosted.js"></script><script src="/luci-static/simplify/setup-window.js"></script>{% endif %}
+{% endif %}
+{% include('footer', {theme:'simplify', media:'/luci-static/simplify', simplify_page:'dashboard'}) %}

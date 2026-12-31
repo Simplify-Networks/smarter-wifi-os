@@ -1,0 +1,164 @@
+/* NEON 1.5 Liquid Glass, material 126. The surface is independent of the
+   theme and accent. Solid panel tokens also cover browsers without blur. */
+html[data-surface="glass"][data-theme] :is(.login-panel, dialog) {
+  background: var(--panel-top);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (background: color-mix(in srgb, white, transparent)) {
+  html[data-surface="glass"] {
+    --lg-wall:
+      radial-gradient(40% 50% at 8% 10%, rgb(140 20 96 / 70%), transparent 70%),
+      radial-gradient(40% 50% at 98% 62%, rgb(8 110 134 / 70%), transparent 72%),
+      radial-gradient(50% 40% at 40% 110%, rgb(90 20 140 / 60%), transparent 70%),
+      radial-gradient(30% 30% at 62% 30%, rgb(255 106 43 / 35%), transparent 70%),
+      var(--sui-x-wall, #08091b);
+    --lg-rail: var(--sui-x-rail, linear-gradient(170deg, #ffffff12, #0a0c2052 40%, #0a0c2094));
+    --lg-bar: var(--sui-x-topbar, rgb(10 12 32 / 55%));
+    --lg-base: var(--sui-x-glass-base, rgb(10 12 30 / 58%));
+    --lg-inner: var(--sui-x-glass-inner, rgb(10 12 30 / 20%));
+    --lg-sheen: linear-gradient(155deg, rgb(255 255 255 / 10%), rgb(255 255 255 / 3%) 46%, rgb(255 255 255 / 5%));
+    --lg-edge: var(--sui-border, rgb(255 255 255 / 13%));
+    --lg-rim: rgb(255 255 255 / 20%);
+    --lg-shadow: var(--sui-shadow, 0 30px 70px -30px rgb(0 0 0 / 75%));
+    --lg-blur: blur(var(--sui-blur, 16px));
+    --lg-depth: inset 0 1px 0 var(--lg-rim), inset 0 -1px 0 #ffffff0a, var(--lg-shadow);
+    --lg-tile: linear-gradient(155deg, #ffffff17, #ffffff06), var(--lg-inner);
+    --lg-overlay: color-mix(in srgb, var(--panel-top) 87%, transparent);
+    --muted: #c1cada;
+  }
+  html[data-surface="glass"][data-theme="graphite"] {
+    --lg-wall:
+      radial-gradient(58% 68% at 0% 0%, #73456573, transparent 72%),
+      radial-gradient(60% 65% at 101% 56%, #265965a8, transparent 72%),
+      radial-gradient(49% 55% at 36% 110%, #5543857a, transparent 74%), var(--canvas);
+    --lg-base: rgb(20 21 24 / 58%);
+    --lg-inner: rgb(16 17 20 / 28%);
+    --lg-bar: rgb(17 18 20 / 55%);
+    --lg-rail: linear-gradient(170deg, #ffffff12, #14151852 40%, #11121494);
+  }
+  html[data-surface="glass"][data-theme="frost"] {
+    --lg-wall:
+      radial-gradient(49% 60% at 4% 3%, #ffbbd29e, transparent 71%),
+      radial-gradient(55% 61% at 99% 61%, #82e8fbb5, transparent 72%),
+      radial-gradient(52% 52% at 34% 107%, #bdb2ffb0, transparent 74%),
+      radial-gradient(39% 46% at 62% 25%, #ffdbaf8c, transparent 68%), #dee8fa;
+    --lg-rail: linear-gradient(170deg, #ffffffbd, #ffffff70 40%, #f5f8ff91);
+    --lg-bar: rgb(255 255 255 / 45%);
+    --lg-base: rgb(255 255 255 / 52%);
+    --lg-inner: rgb(255 255 255 / 36%);
+    --lg-sheen: linear-gradient(155deg, #ffffff70, #ffffff0d 46%, #ffffff30);
+    --lg-edge: rgb(255 255 255 / 72%);
+    --lg-rim: rgb(255 255 255 / 92%);
+    --lg-shadow: 0 20px 46px -26px #27397152, 0 2px 4px #2739710a;
+    --muted: #404854;
+  }
+
+  /* A single viewport-sized wallpaper keeps highlights behind long screens.
+     The existing sign-in artwork is on a separate route. */
+  html[data-surface="glass"] .shell { isolation: isolate; }
+  html[data-surface="glass"] .shell::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background: var(--lg-wall);
+  }
+  html[data-surface="glass"] .work {
+    position: relative;
+    isolation: isolate;
+    border-color: var(--lg-edge);
+    background: transparent;
+  }
+  html[data-surface="glass"] .work::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 74px;
+    border-radius: inherit;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--lg-bar);
+    -webkit-backdrop-filter: var(--lg-blur);
+    backdrop-filter: var(--lg-blur);
+    pointer-events: none;
+    z-index: -1;
+  }
+  html[data-surface="glass"] .toolbar { border-color: transparent; }
+  html[data-surface="glass"][data-theme] .shell #nav {
+    background: var(--lg-rail);
+    border-color: var(--lg-edge);
+    box-shadow: inset -1px 0 0 #ffffff0d, inset 0 1px 0 var(--lg-rim), var(--lg-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  }
+  @media (min-width: 851px) {
+    html[data-surface="glass"][data-theme="frost"] .compact #nav {
+      --lg-rail: linear-gradient(170deg, #353840ef, #111416e6);
+      --lg-rim: #ffffff3d;
+      --lg-edge: #ffffff38;
+    }
+  }
+  @media (max-width: 850px) {
+    html[data-surface="glass"] .work::before { height: 64px; }
+    html[data-surface="glass"] .menushown #nav { --lg-rail: var(--lg-overlay); }
+  }
+  html[data-surface="glass"] :is(.card, .login-panel, dialog) {
+    background: var(--lg-sheen), var(--lg-base);
+    border-color: var(--lg-edge);
+    box-shadow: var(--lg-depth);
+    -webkit-backdrop-filter: var(--lg-blur);
+    backdrop-filter: var(--lg-blur);
+  }
+  html[data-surface="glass"] .card { border-radius: var(--radius-panel); }
+  html[data-surface="glass"] .card.ap-card {
+    background:
+      radial-gradient(ellipse 250px 156px at 65px 50%, color-mix(in srgb, var(--accent) 14%, transparent), transparent),
+      var(--lg-sheen), var(--lg-base);
+  }
+  html[data-surface="glass"] :is(.card.metric, .card.rate-card) {
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 1px 0 var(--lg-rim), 0 18px 44px #00000016;
+  }
+  html[data-surface="glass"] .metric:hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--lg-edge));
+    box-shadow: var(--lg-depth);
+  }
+  html[data-surface="glass"] :is(.ns-well, .inset-info, .cli-sub, .node, .ap-symbol, .upload-icon) {
+    background: var(--lg-tile);
+    box-shadow: inset 0 1px 0 var(--lg-rim), inset 0 0 0 1px var(--line);
+  }
+  html[data-surface="glass"][data-theme] :is(dialog, .login-panel) {
+    background: var(--lg-sheen), var(--lg-overlay);
+    border-color: var(--glass-edge);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+  }
+  html[data-surface="glass"] dialog::backdrop { background: #02061975; }
+  @media (max-width: 480px) {
+    html[data-surface="glass"] .card { border-radius: var(--radius-card); }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active), print {
+  html[data-surface="glass"] :is(.shell, .work)::before { display: none; }
+  html[data-surface="glass"][data-theme] .shell #nav,
+  html[data-surface="glass"][data-theme] :is(.work, .card, .login-panel, dialog, .ns-well, .inset-info, .cli-sub, .node, .ap-symbol, .upload-icon) {
+    background: var(--panel-top);
+    border-color: var(--muted);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-surface="glass"] :is(.scrim, .login .appearance),
+  html[data-surface="glass"] dialog::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (min-width: 851px) {
+    html[data-surface="glass"][data-theme] .compact #nav { background: var(--dark-bottom); }
+  }
+}

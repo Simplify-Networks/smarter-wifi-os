@@ -1,0 +1,33 @@
+{# Native LuCI POST. Do not run the demonstration sign-in script here. #}
+{% include('themes/simplify/header', {simplify_page:'login'}) %}
+<main class="login">
+  <header class="spread login-top">
+    <div class="row sign-brand"><span class="brand" role="img" aria-label="Simplify"></span><span>Smarter WiFi OS</span></div>
+    <button type="button" class="appearance" data-look aria-label="{{ _('Appearance') }}">{{ _('Appearance') }}</button>
+  </header>
+  <div class="login-mid">
+    {% if (http.getenv('HTTPS') != 'on'): %}
+    <section class="login-panel"><h1>{{ _('Use HTTPS to sign in') }}</h1>
+      <p>{{ _('Open the router’s HTTPS address on your local network. Verify its certificate before entering your password.') }}</p>
+    </section>
+    {% else %}
+    <form id="sign" class="login-panel" method="post" action="{{ entityencode(dispatcher.build_url(...ctx.request_path), true) }}">
+      <div class="product"><i></i><img class="thunderbird" src="/luci-static/simplify/assets/thunderbird-5g.webp" alt="Thunderbird 5G router" fetchpriority="high"></div>
+      <h1>{{ _('Sign in') }}</h1>
+      <p>{{ _('Manage your OpenWrt router') }}</p>
+      {% if (fuser): %}
+      <div role="alert" class="auth-error">{{ _('Invalid username or password. Please try again.') }}</div>
+      {% endif %}
+      <label for="luci_username">{{ _('Username') }}</label>
+      <div class="field-wrap"><i data-icon="user"></i><input name="luci_username" id="luci_username" type="text" value="{{ entityencode(duser, true) }}" autocomplete="username" spellcheck="false" autocapitalize="off" required></div>
+      <label for="luci_password">{{ _('Password') }}</label>
+      <div class="field-wrap"><i data-icon="lock-keyhole"></i><input name="luci_password" id="luci_password" type="password" autocomplete="current-password" placeholder="{{ _('Router password') }}" autofocus><button type="button" id="show-pw" class="iconbtn" aria-label="{{ _('Show password') }}"><i data-icon="eye"></i></button></div>
+      <button type="submit" class="btn primary">{{ _('Sign in') }}</button>
+      <div class="login-note"><i data-icon="shield-check"></i>{{ _('Secure local sign-in with LuCI') }}</div>
+    </form>
+    {% endif %}
+  </div>
+  <footer class="spread login-bottom"><span class="row"><i class="dot"></i>{{ _('Local router') }}</span><span>Powered by OpenWrt</span></footer>
+</main>
+<dialog id="appearance" aria-labelledby="look-title"></dialog>
+{% include('themes/simplify/footer', {simplify_page:'login'}) %}

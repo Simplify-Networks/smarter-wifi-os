@@ -1,0 +1,45 @@
+#!/bin/sh
+# No parameters, configuration writes or traffic counters. Only report the
+# active WAN, CAKE rates in kbit/s and a small set of fixed readiness states.
+[ "$#" -eq 0 ] || exit 1
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+stop() { echo "$1"; exit 0; }
+[ -x /sbin/tc ] && [ -x /etc/init.d/sqm ] && [ -r /usr/lib/sqm/piece_of_cake.qos ] && [ -s /etc/config/sqm ] || stop missing
+/etc/init.d/sqm enabled >/dev/null 2>&1 || stop stopped
+case "$(uci -q get 'firewall.@defaults[0].flow_offloading_hw')" in
+  1|true|on|yes) stop offload ;;
+esac
+wan=$(ubus call network.interface.wan status 2>/dev/null) || stop offline
+[ "$(jsonfilter -s "$wan" -e '@.up')" = true ] || stop offline
+dev=$(jsonfilter -s "$wan" -e '@.l3_device')
+case "$dev" in
+  ''|lo|br-lan|[!0-9A-Za-z]*|*[!0-9A-Za-z_.-]*) stop offline ;;
+esac
+[ "${#dev}" -le 11 ] || stop unsupported
+lan=$(ubus call network.interface.lan status 2>/dev/null | jsonfilter -e '@.l3_device' 2>/dev/null)
+[ "$dev" != "$lan" ] || stop unsupported
+ifb=ifb4$dev
+qdisc=$(/sbin/tc qdisc show dev "$dev") || stop offline
+if [ ! -f "/var/run/sqm/$dev.state" ]; then
+    # An existing custom shaper may belong to another service.
+    case "$qdisc" in
+      *'qdisc ingress '*|*'qdisc clsact '*) stop conflict ;;
+      'qdisc fq_codel 0:'*|'qdisc mq 0:'*|'qdisc noqueue 0:'*|'qdisc pfifo_fast 0:'*) echo "idle $dev"; exit 0 ;;
+      *) stop conflict ;;
+    esac
+fi
+rate() {
+    awk '$1=="qdisc" && $2=="cake" && $4=="root" {
+        for (i=5; i<NF; i++) if ($i=="bandwidth") {
+            v=$(i+1)
+            if(v ~ /^[0-9]+([.][0-9]+)?[KMG]bit$/)
+                printf "%.0f", (v+0)*(v~/Gbit$/ ? 1000000 : v~/Mbit$/ ? 1000 : 1)
+        }
+    }'
+}
+up=$(echo "$qdisc" | rate)
+down=$(/sbin/tc qdisc show dev "$ifb" 2>/dev/null | rate)
+[ -n "$up" ] && [ -n "$down" ] || stop partial
+/sbin/tc filter show dev "$dev" parent ffff: | grep -Fq "Redirect to device $ifb)" || stop partial
+echo "active $dev $down $up"

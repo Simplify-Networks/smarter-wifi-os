@@ -1,0 +1,38 @@
+#!/bin/sh
+# Fixed local checks. Never accept a host, device or other parameter.
+[ "$#" -eq 0 ] || exit 1
+export LC_ALL=C
+gateway=$(/bin/ubus -t 2 call network.interface.wan status 2>/dev/null |
+    /usr/bin/jsonfilter -e '@.route[@.target="0.0.0.0" && @.mask=0].nexthop' 2>/dev/null |
+    /usr/bin/awk -F '[.]' 'NR==1 && NF==4 && $1>0 && $1!=127 && $1<224 {
+        for(i=1;i<=4;i++) if ($i !~ /^(0|[1-9][0-9]?[0-9]?)$/ || $i>255) exit
+        print $0
+    }')
+ping=unknown
+if [ -n "$gateway" ] && [ -x /bin/ping ]; then
+    ping=no
+    /bin/ping -4 -q -t 1 -c 1 -w 2 "$gateway" >/dev/null 2>&1 && ping=yes
+fi
+echo "gateway $ping"
+dns=unknown
+if [ -x /usr/bin/nslookup ]; then
+    dns=no
+    /usr/bin/nslookup -type=A localhost 127.0.0.1 2>/dev/null |
+        /bin/grep -Eq '^Address:[[:space:]]+127[.]0[.]0[.]1$' && dns=yes
+fi
+echo "dns $dns"
+wifi=unknown
+if services=$(/bin/ubus -t 2 list 2>/dev/null); then
+    wifi=no
+    for service in $(echo "$services" | /bin/grep -E '^hostapd[.][a-zA-Z0-9_.-]+$' | /usr/bin/awk 'NR<=8'); do
+        status=$(/bin/ubus -t 1 call "$service" get_status 2>/dev/null | /usr/bin/jsonfilter -e '@.status' 2>/dev/null)
+        if [ "$status" = ENABLED ]; then wifi=yes; break; fi
+        [ -n "$status" ] || wifi=unknown
+    done
+fi
+echo "wifi $wifi"
+case "$(/usr/libexec/smarterwifi-fw-status 2>/dev/null)" in
+    active) echo "firewall yes";;
+    missing) echo "firewall no";;
+    *) echo "firewall unknown";;
+esac

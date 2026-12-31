@@ -1,0 +1,24 @@
+{
+  "luci-app-simplify-guest": {
+    "description": "Verify guest network isolation and undo staged guest settings",
+    "read": {
+      "ubus": {
+        "network.interface": ["dump"],
+        "network.device": ["status"],
+        "iwinfo": ["info","assoclist"],
+        "file": ["exec"]
+      },
+      "file": {
+        "/usr/libexec/smarterwifi-fw-status": ["exec"],
+        "/usr/sbin/nft list chain inet fw4 input": ["exec"],
+        "/usr/sbin/nft list chain inet fw4 forward": ["exec"],
+        "/usr/sbin/nft list chain inet fw4 input_smo_guest": ["exec"],
+        "/usr/sbin/nft list chain inet fw4 forward_smo_guest": ["exec"]
+      }
+    },
+    "write": {
+      "ubus": {"uci": ["rollback","revert"]},
+      "file": {"/sbin/fw4 check": ["exec"]}
+    }
+  }
+}

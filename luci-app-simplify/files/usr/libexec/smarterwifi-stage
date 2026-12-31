@@ -1,0 +1,16 @@
+#!/bin/sh
+# These are the two shared files used by luci-mod-system. Do not follow links.
+[ "$#" = 1 ] || exit 1
+case "$1" in
+    image) path=/tmp/firmware.bin ;;
+    archive) path=/tmp/backup.tar.gz ;;
+    *) exit 1 ;;
+esac
+[ ! -L "$path" ] || exit 1
+if [ ! -e "$path" ]; then
+    echo empty
+elif [ -f "$path" ]; then
+    /usr/bin/sha256sum "$path"
+else
+    exit 1
+fi

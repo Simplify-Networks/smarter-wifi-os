@@ -1,0 +1,23 @@
+{
+  "luci-app-simplify-network": {
+    "description": "Read WAN, LAN and DHCP state and undo this session\u2019s pending network changes",
+    "read": {
+      "ubus": {
+        "network.interface": [
+          "dump"
+        ],
+        "luci-rpc": [
+          "getDHCPLeases"
+        ]
+      }
+    },
+    "write": {
+      "ubus": {
+        "uci": [
+          "rollback",
+          "revert"
+        ]
+      }
+    }
+  }
+}

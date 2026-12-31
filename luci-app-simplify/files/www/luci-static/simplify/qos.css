@@ -1,0 +1,33 @@
+/* Simplify NEON v1.5 • WAN queues */
+#qos{container-type:inline-size;min-width:0}
+#qos .hero{align-items:center;gap:12px;margin-block:clamp(20px,3.3cqi,34px) 24px}
+#qos .hero h1{margin:0;font-size:clamp(29px,4.5cqi,42px)}
+#qos .hero .link{color:var(--ink)}
+#qos .ns-field{margin-bottom:0}
+#qos .ns-field .row{gap:6px}
+#qos .ns-field .ico{color:var(--brand-blue)}
+#qos .qos-value{position:relative;display:flex;align-items:center;margin-top:7px;min-width:0}
+#qos .qos-value span{position:absolute;right:16px;font-size:14px;color:var(--muted);font-weight:500;pointer-events:none}
+#qos .qos-value input{padding-right:74px;font-variant-numeric:tabular-nums;margin:0}
+#qos .ns-note{font-size:14px}
+#qos .ns-well strong{overflow-wrap:anywhere}
+#qos .wifi-actions .row{flex-wrap:wrap}
+#qos .wifi-actions .btn{min-height:44px}
+#qos-draft:empty{display:none}
+#qos-draft:empty+.row{margin-left:auto}
+#qos-error{margin-top:18px;padding:14px 18px;border-radius:var(--radius-control);background:var(--panel-top);border:1px solid var(--line);border-left:4px solid var(--danger)}
+@container(max-width:760px){
+  #qos .hero{margin-bottom:18px}
+  #qos .ns-stats{grid-template-columns:.8fr 1.1fr 1.1fr}
+}
+@container(max-width:540px){
+  #qos .wifi-actions .btn{font-size:14px;padding:9px 14px}
+}
+@container(max-width:350px){
+  #qos .wifi-actions .btn{padding-inline:11px}
+  #qos .wifi-actions .row{gap:6px}
+}
+@media(max-width:440px){
+  #maincontent[data-page=qos] #state{font-size:0;padding:0;border:0;gap:0;background:none}
+  #maincontent[data-page=qos] #state .dot{margin-right:10px}
+}

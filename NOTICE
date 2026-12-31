@@ -1,0 +1,17 @@
+Smarter WiFi OS
+Copyright 2026 Simplify Networks Sdn. Bhd.
+
+Simplify licenses its original software and documentation in this repository
+under the Apache License, Version 2.0. See LICENSE for the terms.
+
+Third-party components retain their own licences. The router package includes
+the following notices in /www/luci-static/simplify/assets/
+
+  Lucide icons and portions of Feather    lucide-LICENSE.txt
+  Mulish font                            mulish-OFL.txt
+  Poppins font                           poppins-OFL.txt
+
+Simplify and Smarter WiFi branding, product photography, illustrations,
+screenshots and third-party provider logos are outside the software licence.
+Their respective owners retain their rights. The software licence grants
+no general permission to use trademarks or imply endorsement.
