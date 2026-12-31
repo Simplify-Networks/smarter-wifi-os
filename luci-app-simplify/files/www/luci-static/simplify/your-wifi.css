@@ -1,4 +1,4 @@
-/* NEON 1.6.0 · Host navigation, activity and compact social identity */
+/* NEON 1.6.0 · Host navigation, data usage and compact social identity */
 #host-account,.yw-user,.yw-sigin,.yw-avatar{display:flex;align-items:center}
 #host-account{gap:12px;margin-inline-end:12px}
 .yw-user,.yw-sigin{min-height:40px;font-size:14px;gap:7px}
@@ -6,16 +6,16 @@
 #host,.yw-dialog{font:400 1rem/1.5 var(--sans);overflow-wrap:anywhere;min-width:0}
 #host{container:hosting / inline-size}
 #host .hero{align-items:center}
-#host .yw-model,.yw-note,.yw-views small,.yw-metric h3,.yw-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.yw-model,.yw-feature p,.yw-intro p,.yw-note,.yw-dialog small,#host small,.yw-facts dt{color:var(--muted)}
+#host .yw-model,.yw-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.yw-model,.yw-feature p,.yw-intro p,.yw-note,.yw-dialog small,#host small{color:var(--muted)}
 #host small,.yw-dialog small,.yw-note,.yw-model{font-size:.875rem}
-#host small:not(.yw-views small),.yw-dialog small{display:block}
+#host small,.yw-dialog small{display:block}
 #host .yw-model{margin-top:10px}
 .yw-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5)}
-.yw-actions,.yw-filters,.yw-pager,.yw-views,.yw-add,.yw-network,.yw-list{display:flex;gap:12px;align-items:center}
-.yw-actions,.yw-filters,.yw-views{flex-wrap:wrap}
+.yw-actions,.yw-filters,.yw-add,.yw-network,.yw-list{display:flex;gap:12px;align-items:center}
+.yw-actions,.yw-filters{flex-wrap:wrap}
 .yw-actions{margin-top:12px}
-.yw-filters,.yw-pager,.yw-views{justify-content:space-between}
+.yw-filters{justify-content:space-between}
 #host .yw-intro{isolation:isolate;position:relative;overflow:hidden;display:grid;grid-template-columns:1.3fr 1fr;align-items:center;padding:clamp(24px,5cqi,68px);min-height:320px}
 .yw-intro>div:first-child{max-width:510px;z-index:1}
 .yw-intro .eyebrow{font-size:12px;letter-spacing:1.2px}
@@ -36,17 +36,12 @@
 .yw-note svg{flex:none;margin-top:2px}
 .yw-example{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;background:var(--soft);border-radius:var(--radius-well);border:1px solid var(--line);margin-bottom:16px}
 .yw-example span{flex:1 1 280px}
-.yw-views{border-bottom:1px solid var(--line);margin:0 0 var(--space-5)}
-.yw-views nav{display:flex;gap:24px}
-.yw-views button{position:relative;font-size:1rem;min-height:48px;color:var(--muted)}
-.yw-views [aria-current]{color:var(--ink);font-weight:650}
-.yw-views [aria-current]:after{content:"";height:3px;position:absolute;inset:auto 0 -1px;background:var(--accent-fill);border-radius:8px;box-shadow:0 0 0 .5px var(--line)}
 .yw-filters select{max-width:min(320px,100%);font-size:14px}
-.yw-metric{container-type:inline-size}
-.yw-metric h3{font-size:1rem;font-weight:550;letter-spacing:0}
-.yw-metric strong{display:block;font-size:clamp(1.7rem,15cqi,3rem);line-height:1.12;letter-spacing:-.045em;font-weight:450;margin:14px 0 8px}
-.yw-metric,.yw-chart,.yw-tx,.yw-facts{font-variant-numeric:tabular-nums}
-.yw-chart>.spread,.yw-records>.spread{flex-wrap:wrap}
+.yw-list:hover{background:var(--soft)}
+.yw-chart{font-variant-numeric:tabular-nums}
+.yw-chart .yw-note{margin:18px 0 0}
+.yw-total{margin-top:18px}
+.yw-total strong{font-size:clamp(1.6rem,4cqi,2.5rem);font-weight:450;letter-spacing:-.04em}
 .yw-highlight{font-size:.9375rem;margin:16px 0;min-height:24px}
 #yw-bars{display:flex;align-items:stretch;height:clamp(126px,19cqi,210px);background:repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 25%);border-top:1px solid var(--line)}
 #yw-bars button{flex:1;min-width:0;align-items:flex-end;position:relative}
@@ -59,14 +54,6 @@
 .yw-network>div,.yw-list>span{flex:1;min-width:0}
 .yw-list>.ico,.yw-network>.ico{flex:none}
 .yw-network .link{min-height:40px;min-width:44px}
-.yw-thead,.yw-tx{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) repeat(2,minmax(0,1.1fr));gap:14px;align-items:center;text-align:left}
-.yw-thead{color:var(--muted);font-size:.875rem;padding:22px 0 10px}
-.yw-tx{width:100%;font-size:.9375rem;line-height:1.5;padding:15px 0;border-top:1px solid var(--line)}
-.yw-tx:hover,.yw-list:hover{background:var(--soft)}
-.yw-tx span{min-width:0}
-.yw-status{font-size:.875rem}
-.yw-empty{color:var(--muted);padding:32px 0;text-align:center}
-.yw-pager{border-top:1px solid var(--line);padding-top:12px}
 .yw-dialog{width:min(488px,calc(100% - 28px));max-height:calc(100dvh - 36px)}
 .yw-dialog small{font-size:.875rem}
 .yw-dialog>small,.yw-dialog>.yw-actions{margin-top:18px}
@@ -81,9 +68,6 @@
 #yw-list{margin:10px 0}
 .yw-add input{flex:1 1 0;min-width:0}
 .yw-add .btn{flex:none;white-space:nowrap}
-.yw-facts{margin:0}
-.yw-facts>div{display:grid;grid-template-columns:1fr 1.2fr;align-items:start;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}
-.yw-facts dd{margin:0;text-align:right;font-weight:600}
 #reg-open:not(.navlink){margin:0 0 20px}
 .yw-dialog.yw-auth{width:min(426px,calc(100% - 28px));border-radius:36px;text-align:center;padding:86px 32px 30px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 55%),var(--panel-top)}
 .yw-auth .yw-mark{display:block;position:absolute;width:51px;height:46px;top:24px;left:calc(50% - 25.5px);background:var(--accent-fill);mask:url('assets/simplify-mark.svg') center/contain no-repeat}
@@ -129,13 +113,6 @@
  .yw-art{left:65%}
  .yw-feature{padding:16px}
  .yw-feature h3{font-size:1rem}
- .yw-thead{display:none}
- .yw-tx{grid-template-columns:minmax(0,1fr) auto;gap:3px 15px}
- .yw-tx>span:first-child{grid-row:1;grid-column:1}
- .yw-tx>span:nth-child(2){grid-row:2;grid-column:1}
- .yw-tx>span:nth-child(3){display:none}
- .yw-tx>span:nth-child(4),.yw-tx>span:nth-child(5){text-align:right;justify-content:flex-end}
- .yw-records>.spread{margin-bottom:12px}
  .yw-filters select{max-width:100%}
  .yw-network .pill{display:none}
 }
@@ -149,13 +126,7 @@
  .yw-art>.ico{width:90px;height:90px;border-radius:26px}
  .yw-intro .yw-actions{justify-content:center;gap:14px}
  .yw-intro h2{font-size:1.65rem}
- #host .yw-views small{font-size:13px;margin-bottom:6px}
- .yw-metric{display:grid;grid-template-columns:1fr auto;gap:6px;padding:16px}
- .yw-metric strong{font-size:1.5rem;margin:0;letter-spacing:-.025em}
- .yw-metric small{grid-column:1/-1}
- .yw-metric h3{font-size:.9375rem}
  .yw-network{gap:10px}
- .yw-pager .btn{padding:8px 10px;font-size:14px}
  .yw-filters .segment.range{width:100%}
  .yw-filters .segment.range>button{padding-inline:5px}
  .yw-note{font-size:13px}

@@ -52,7 +52,7 @@ const AdminPanel=(()=>{
       route('restore','history','Restore','Recover settings from a trusted backup.');
     const maintenance='<div class="ns-grid">'+card('hard-drive','Firmware & backups',
       (tools||note('Your account does not have firmware and backup access.'))+
-      '<div class="ns-note">'+icon('info',16)+'Smarter WiFi OS 1.0.3-r16'+(demo?' · Demo':' · LuCI')+'</div>')+
+      '<div class="ns-note">'+icon('info',16)+'Smarter WiFi OS 1.0.3-r17'+(demo?' · Demo':' · LuCI')+'</div>')+
       card('refresh-cw','Restart & reset',
         '<div class="admin-operation"><h3>Restart router</h3>'+note(can.restart?
           'Briefly disconnect all devices. Your settings will be kept.':'Your account does not have permission to restart the router.')+

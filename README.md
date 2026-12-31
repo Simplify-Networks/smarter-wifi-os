@@ -1,6 +1,6 @@
 # Smarter WiFi OS
 
-**Developer preview · 1.0.3-r16**  |  [Apache License 2.0](LICENSE)  |  [Vendor integration](docs/vendor-integration.md)
+**Developer preview · 1.0.3-r17**  |  [Apache License 2.0](LICENSE)  |  [Vendor integration](docs/vendor-integration.md)
 
 Smarter WiFi OS brings router settings and WiFi sharing into one interface built on [OpenWrt](https://github.com/openwrt/openwrt) and [LuCI](https://github.com/openwrt/luci). This repository contains the source for the Simplify router interface, its local registration service and offline tests.
 
@@ -12,9 +12,9 @@ No router model has been qualified for this preview. There is no image to flash.
 
 ## A first look
 
-In the preview, a host can give a studio private, paid access while keeping a courtyard network public and free. The dashboard shows usage and activity for both networks. The examples below use simulated accounts and transactions.
+In the preview, a host can give a studio private, paid access while keeping a courtyard network public and free. The dashboard shows aggregate data usage by network and period. The examples use simulated data.
 
-![Smarter WiFi OS desktop preview showing two example networks and simulated hosting activity](docs/dashboard-desktop.png)
+![Smarter WiFi OS desktop preview showing two example networks and aggregate data usage](docs/dashboard-desktop.png)
 
 ## What you can evaluate
 
@@ -22,7 +22,7 @@ In the preview, a host can give a studio private, paid access while keeping a co
 | --- | --- |
 | Router administration | The LuCI interface covers WiFi settings, connected devices, guest networks, firewall rules and diagnostics. |
 | Network setup | The lab flow supports one shared WiFi name or separate names across eligible bands. It lets you review a draft before applying changes. |
-| Sharing and reporting | The lab simulates social sign-in, public or private access, free or paid pricing, approved users, GIGA balances and earnings. It collects no payments. |
+| Network management | The lab simulates social sign-in, public or private access, free or paid pricing, approved users and aggregate data usage. |
 | Ask Claudia | The local assistant uses predefined rules and router readings to answer common questions. |
 
 Live Simplify gateway access is disabled in this build. The sample host dashboard runs on the designated virtual lab board. The cloud backend and production credentials are outside this repository.

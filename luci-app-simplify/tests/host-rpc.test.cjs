@@ -31,9 +31,8 @@ const summary={ok:true,state:'completed',canContinue:false,account:{provider:'Go
   router:{name:'Lab',model:'VM',timezone:'Asia/Kuala_Lumpur'},
   networks:[{hotspotId:'one',ssid:'Lab',bands:['2.4GHz','5GHz'],access:'Public',pricing:'Free',
     approved:[],price:0,currency:'MYR'}]};
-const report={...summary,balance:47.2,updatedAt:1800000000000,scope:'router',
-  transactions:[{id:'only',hotspotId:'one',at:1800000000000,type:'Wi-Fi session',status:'Completed',
-    mb:123,giga:0.5,earnings:0,currency:'MYR'}]};
+const report={...summary,updatedAt:1800000000000,
+  usage:[{hotspotId:'one',hourly:Array(24).fill(2),daily:Array(31).fill(48)}]};
 
 for(const url of ['https://router.invalid','http://192.168.1.1']){
   test('host RPC limits metadata and never requests draft credentials on '+url,async()=>{
@@ -41,10 +40,12 @@ for(const url of ['https://router.invalid','http://192.168.1.1']){
     ctx.reply=()=>({...report,setupId:'private',credential:'private',password:'private',
       account:{...report.account,token:'private'},router:{...report.router,serial:'private'},
       networks:[{...report.networks[0],password:'private',radios:[]}],
-      transactions:[{...report.transactions[0],receipt:'private'}]});
+      balance:99,transactions:[{earnings:123}],usage:[{...report.usage[0],giga:88,receipt:'private'}]});
     assert.deepEqual(await ctx.request('hostLogin',profile),summary);
     assert.deepEqual(await ctx.request('hostState'),summary);
-    assert.deepEqual(await ctx.request('hostReport'),report);
+    assert.deepEqual(await ctx.request('hostUsage'),report);
+    assert.equal((await ctx.request('hostReport')).ok,false);
+    assert.equal(ctx.calls.length,3);
     const policy={hotspotId:'one',access:'Private',pricing:'Free',approved:['Mei']};
     await ctx.request('hostPolicy',policy);
     assert.deepEqual(ctx.calls.at(-1),['hostPolicy',policy]);
@@ -56,18 +57,18 @@ for(const url of ['https://router.invalid','http://192.168.1.1']){
 
 test('host RPC rejects caller-specified router or session and strips stale responses',async()=>{
   const ctx=fixture();
-  for(const [action,p] of [['hostReport',{router:'other'}],['hostContinue',{ticket:'other'}],
+  for(const [action,p] of [['hostUsage',{router:'other'}],['hostContinue',{ticket:'other'}],
       ['hostPolicy',{owner:'other'}],['hostLogin',{...profile,sid:'other'}]]){
     assert.equal((await ctx.request(action,p)).ok,false);
   }
   assert.equal(ctx.calls.length,0);
   ctx.reply=()=>{ctx.session='b'.repeat(32);return report};
-  assert.deepEqual(await ctx.request('hostReport'),{ok:false,error:'invalid_device'});
+  assert.deepEqual(await ctx.request('hostUsage'),{ok:false,error:'invalid_device'});
   ctx.session='0'.repeat(32);
   assert.equal((await ctx.request('hostState')).ok,false);
   assert.equal(ctx.calls.length,1);
   const remote=fixture('http://host.example.com');
-  assert.equal((await remote.request('hostReport')).ok,false);
+  assert.equal((await remote.request('hostUsage')).ok,false);
   assert.equal(remote.calls.length,0);
 });
 

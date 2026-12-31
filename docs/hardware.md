@@ -10,7 +10,7 @@ Record its model, board revision, OpenWrt target and release, flash and memory c
 
 1. Build the package into a test image for the exact board. Verify boot, storage capacity, LuCI authentication, networking and wired recovery on a spare unit.
 2. Verify each selectable band, shared and separate WiFi names, reconnect, rollback and preservation of unselected networks.
-3. With Simplify, validate first use, credential recovery, account ownership and reporting on an approved test service. Test interrupted enrolment, reboot and key rotation.
+3. With Simplify, validate first use, credential recovery, account ownership and network management on an approved test service. Test interrupted enrolment, reboot and key rotation.
 4. Confirm protected storage survives upgrades and stays out of downloadable backups. Test recovery after reset.
 5. Confirm distribution rights, review the signing process and publish installation instructions for the tested hardware revision.
 

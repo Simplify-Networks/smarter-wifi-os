@@ -221,7 +221,7 @@ check(!request('hostLogin',{...google,provider:'Unknown'}).ok &&
       !request('hostLogin',{...google,owner:'someone'}).ok,'only fictitious social profiles accepted');
 let signed=request('hostLogin',{...google,newUser:true,registered:true});
 check(signed.state==='idle' && signed.router.name==='Lab Router' && signed.account.provider==='Google' &&
-      request('hostState',{},renewed).state==='signedOut' && !request('hostReport').ok,
+      request('hostState',{},renewed).state==='signedOut' && !request('hostUsage').ok,
       'login bound to LuCI session and no empty setup report');
 let r=startTest();
 check(r.ok && r.mockTicket && !r.loginUrl && !length(io.calls) &&
@@ -255,28 +255,29 @@ const draftId=r.draftId;
 check(request('hostLogout').state==='signedOut' && !request('resume').ok &&
       !request('reveal',{draftId},admin,true).ok,'logout removes all access even via protected reveal');
 check(request('hostLogin',apple).state==='foreign' && !request('resume').ok &&
-      !request('apply',{draftId}).ok && !request('hostReport').ok && !startTest().ok &&
+      !request('apply',{draftId}).ok && !request('hostUsage').ok && !startTest().ok &&
       !request('reveal',{draftId},admin,true).ok && same(io.wifi,initialWifi),
       'second provider cannot read or replace pending registration');
 check(request('hostLogin',google).state==='pending' && request('resume').draftId===draftId &&
       request('apply',{draftId}).state==='applying' && request('confirm',{draftId}).state==='completed',
       'returning host explicitly applies the original pending group');
 const applied=clone(io.wifi);
-const report=request('hostReport');
+const report=request('hostUsage');
 check(report.ok && report.networks[0].ssid===r.networks[0].ssid && length(report.networks)===2 &&
-      length(report.transactions)===78 && report.scope==='router' && report.updatedAt===time()*1000 &&
-      report.transactions[0].type==='Wi-Fi session' && report.transactions[0].earnings===0,
-      'two networks, one scoped report with independent charges and usage');
+      length(report.usage)===2 && report.updatedAt===time()*1000 &&
+      exact(report,['ok','state','router','account','canContinue','networks','usage','updatedAt']),
+      'completed networks return only settings and aggregate usage');
+check(!request('hostReport').ok && exact(loadStore().operation.summary,['networks']),
+      'obsolete report call is not supported and only network settings are persisted');
 check(!loadStore().operation.draft && index(sprintf('%J',loadStore()),'password')<0 &&
       index(sprintf('%J',report),'Lab-')<0 && index(sprintf('%J',report),loadStore().credential)<0 &&
       index(sprintf('%J',report),'bssid')<0 && index(sprintf('%J',report),'owner')<0,
       'summary drops all setup material, passwords and identities');
-let ids={};
-for(let t in report.transactions){
-    check(!ids[t.id] && t.at<=time()*1000 &&
-          length(filter(report.networks,n=>n.hotspotId===t.hotspotId))===1,
-          'unique transaction on a local hotspot');
-    ids[t.id]=true;
+for(let counters in report.usage){
+    check(exact(counters,['hotspotId','hourly','daily']) &&
+          length(filter(report.networks,n=>n.hotspotId===counters.hotspotId))===1 &&
+          length(counters.hourly)===24 && length(counters.daily)===31,
+          'network counters contain fixed aggregate intervals');
 }
 const edit={hotspotId:report.networks[0].hotspotId,access:'Private',pricing:'Paid',approved:['Sam Li','Nadia']};
 for(let bad in [{hotspotId:uuid()},{approved:['Nadia','nadia']},{approved:['<script>']},
@@ -287,26 +288,26 @@ const policy=request('hostPolicy',edit);
 check(policy.ok && same(policy.networks[0].approved,edit.approved) &&
       policy.networks[0].access==='Private' && policy.networks[0].price===2.50 &&
       policy.networks[1].access==='Public' && same(io.wifi,applied) &&
-      same(request('hostReport').transactions,report.transactions),
-      'policy applies only to selected hotspot and cannot alter local radios or historical earnings');
-check(!request('hostReport',{hotspotId:edit.hotspotId}).ok && !request('hostReport',{router:'other'}).ok,
+      same(request('hostUsage').usage,report.usage),
+      'policy applies only to selected hotspot and cannot alter local radios or usage counters');
+check(!request('hostUsage',{hotspotId:edit.hotspotId}).ok && !request('hostUsage',{router:'other'}).ok,
       'request cannot select a foreign device or hotspot');
-check(request('hostLogin',google,outsider).state==='foreign' && !request('hostReport',{},outsider).ok,
+check(request('hostLogin',google,outsider).state==='foreign' && !request('hostUsage',{},outsider).ok,
       'different LuCI principal cannot use the matching social identity');
-check(request('hostLogin',apple).state==='foreign' && !request('hostReport').ok &&
+check(request('hostLogin',apple).state==='foreign' && !request('hostUsage').ok &&
       !request('hostPolicy',edit).ok && !length(request('hostState').networks) &&
       !startTest().ok,'no activity or policy edits after account switch');
 reboot();
-check(request('hostState').state==='signedOut' && !request('hostReport').ok &&
+check(request('hostState').state==='signedOut' && !request('hostUsage').ok &&
       request('hostLogin',google,renewed).state==='completed' &&
-      same(request('hostReport',{},renewed).networks,policy.networks) && !length(io.calls),
+      same(request('hostUsage',{},renewed).networks,policy.networks) && !length(io.calls),
       'after reboot require fresh sign-in, preserve registration and policy');
 const current=loadStore();
 delete current.operation.provider;
 delete current.operation.summary;
 saveStore(current);
 check(request('hostLogin',apple).state==='foreign' && request('hostLogin',google).state==='completed' &&
-      request('hostReport').balance===null && !length(request('hostReport').transactions) &&
+      !length(request('hostUsage').usage) &&
       !startTest().ok,'legacy lab state cannot be claimed by first login or create duplicate registration');
 reset(null,[]);
 request('hostLogin',google);
@@ -317,16 +318,14 @@ check(request('mockCreate',{...choices,page:singlePage,mode:'single',access:'Pri
       networks:[{bands:['2.4GHz','5GHz'],wifiName:'Shared'}]}).ok,'shared network simulated onboarding');
 const id=tick(5).draftId;
 check(request('apply',{draftId:id}).ok && request('confirm',{draftId:id}).ok,'shared network applied');
-const sharedReport=request('hostReport');
+const sharedReport=request('hostUsage');
 check(length(sharedReport.networks)===1 && length(sharedReport.networks[0].bands)===2 &&
-      length(sharedReport.transactions)===39 && sharedReport.transactions[0].status==='Pending' &&
-      sharedReport.transactions[1].earnings===1.98 && sharedReport.transactions[1].giga===0.2 &&
-      sharedReport.transactions[1].mb===1101 && !length(io.calls),
-      'one hotspot on two bands generates one activity series, including pending earnings');
+      length(sharedReport.usage)===1 && !length(io.calls),
+      'one network on two bands has one usage series');
 const otherId=sharedReport.networks[0].hotspotId;
 check(same(report.account,sharedReport.account) && otherId!==edit.hotspotId && !request('hostPolicy',edit).ok &&
-      !length(filter(sharedReport.transactions,t=>t.hotspotId!==otherId)),
-      'same account on second router never includes transactions or accepts editing the other router');
+      !length(filter(sharedReport.usage,t=>t.hotspotId!==otherId)),
+      'same account on second router only sees and edits its own networks');
 reset(null,[]);
 request('hostLogin',apple);
 const startApple=startTest();
@@ -339,8 +338,8 @@ check(appleDraft.state==='pending' && request('hostLogin',google).state==='forei
       request('confirm',{draftId:appleDraft.draftId}).ok,
       'non-default account owns the draft and confirmation');
 reboot();
-check(request('hostLogin',google).state==='foreign' && !request('hostReport').ok &&
-      request('hostLogin',apple).state==='completed' && request('hostReport').ok,
+check(request('hostLogin',google).state==='foreign' && !request('hostUsage').ok &&
+      request('hostLogin',apple).state==='completed' && request('hostUsage').ok,
       'provider ownership survives completion and reboot');
 """
 

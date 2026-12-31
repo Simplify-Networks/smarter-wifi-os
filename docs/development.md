@@ -20,6 +20,6 @@ For additional native tests, see [router service testing](../luci-app-simplify/r
 - [Package definition](../luci-app-simplify/Makefile) lists the runtime dependencies.
 - [LuCI interface](../luci-app-simplify/files/www/luci-static/simplify/) contains the browser components.
 - [Router service](../luci-app-simplify/files/usr/share/simplify/) handles hardware identity, enrolment and network drafts.
-- [Offline tests](../luci-app-simplify/tests/) include radio, transaction and enrolment fixtures.
+- [Offline tests](../luci-app-simplify/tests/) include radio, configuration rollback and enrolment fixtures.
 
-Keep production credentials out of this checkout. The build disables live access. Changing the gateway setting alone would leave the host dashboard without production account and reporting services.
+Keep production credentials out of this checkout. The build disables live access. Changing the gateway setting alone would leave the host dashboard without production account and network management services.

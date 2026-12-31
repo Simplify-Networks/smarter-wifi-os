@@ -34,7 +34,7 @@ Confirm that the configuration check prints the selected package. For a repeatab
 
 Use a disposable lab image with a wired recovery path. The package provides the LuCI interface, the `simplify-registration` service and a theme helper. After installing it on the lab device, open the router's HTTPS LuCI interface at `/cgi-bin/luci/admin/simplify`. Manual WiFi editing is independent of host sign-in.
 
-The packaged gateway is disabled. Only the designated QEMU board runs the simulated hosting workflow. Social accounts, rates, transactions and earnings are examples. An API key alone cannot enable live service in this build.
+The packaged gateway is disabled. Only the designated QEMU board runs the simulated hosting workflow. The lab uses sample accounts, access rules, pricing and aggregate data usage. An API key alone cannot enable live service in this build.
 
 ## Prepare for distribution
 

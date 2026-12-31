@@ -7,7 +7,7 @@
 const call=rpc.declare({object:'simplify.registration',method:'call',params:['action','params'],reject:true,nobatch:true});
 const unavailable=()=>({ok:false,error:'invalid_device'});
 const fields={state:[],auth:[],poll:['ticket'],resume:[],discard:['ticket'],kept:['draftId'],
-  hostState:[],hostLogin:['provider','newUser','registered'],hostLogout:[],hostReport:[],hostContinue:[],
+  hostState:[],hostLogin:['provider','newUser','registered'],hostLogout:[],hostUsage:[],hostContinue:[],
   hostPolicy:['hotspotId','access','pricing','approved'],
   apply:['draftId'],confirm:['draftId'],rollback:['draftId'],
   mockDetails:['ticket'],mockSignIn:['page','provider','newUser','registered','declined'],
@@ -17,7 +17,7 @@ const applying=['state','draftId','timeout','expiresIn'];
 const host=['state','canContinue','account','router','networks'];
 const resultFields={state:['mockTicket','ticket',...timing,...applying],auth:['loginUrl','mockTicket','ticket',...timing],
   hostState:host,hostLogin:host,hostLogout:host,hostPolicy:host,hostContinue:['mockTicket','ticket',...timing],
-  hostReport:[...host,'balance','scope','updatedAt','transactions'],
+  hostUsage:[...host,'updatedAt','usage'],
   poll:[...draft,...timing],resume:draft,kept:['state'],discard:['state'],
   apply:applying,confirm:['state'],rollback:['state'],
   mockDetails:['page','bands','model','timezone'],mockSignIn:[],mockCreate:[]};
@@ -68,8 +68,13 @@ return baseclass.extend({
         if(reply.account)reply.account=project(reply.account,['provider','name']);
         if(reply.networks)reply.networks=reply.networks.map(n=>project(n,
           ['hotspotId','ssid','bands','access','pricing','approved','price','currency']));
-        if(reply.transactions)reply.transactions=reply.transactions.map(t=>project(t,
-          ['id','hotspotId','at','type','status','mb','giga','earnings','currency']));
+        if(reply.usage){
+          const totals=(values,count)=>Array.isArray(values)&&values.length===count&&
+            values.every(n=>Number.isFinite(n)&&n>=0)?values:null;
+          reply.usage=reply.usage.map(row=>({
+            hotspotId:row.hotspotId,hourly:totals(row.hourly,24),daily:totals(row.daily,31)
+          }));
+        }
       }else if(result.ok&&reply.networks)reply.networks=reply.networks.map(n=>({
         ...project(n,['ssid',secure?'password':'passwordMasked','hotspotId']),
         radios:n.radios.map(row=>project(row,['band','bssid','profile','previousSsid']))

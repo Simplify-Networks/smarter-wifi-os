@@ -1,4 +1,4 @@
-# Automatic router enrolment in v1.0.3-r16
+# Automatic router enrolment in v1.0.3-r17
 
 The OpenWrt package includes the service, procd startup script, mock wizard, LuCI adapter and protected reveal endpoint. There is no separate lab installation, device list, Python or Node runtime dependency. The Python code here is an offline compatibility harness for the two post-enrolment operations. The three supplied reference modules live under `tests/os-reference`.
 
@@ -8,11 +8,11 @@ The OpenWrt package includes the service, procd startup script, mock wizard, LuC
 
 Once Simplify approves deployment, prepare a separately reviewed build. The vendor must supply its single fleet enrolment-only key using trusted configuration, independent of the distributed APK. Use root-owned directory `/etc/simplify-private` with mode 0700 and a root-owned regular file `enrollment.key` with mode 0400 or 0600. Its value is 43 base64url characters with an optional trailing newline. Never put it on a command line, in UCI, in a web asset or in diagnostics. A vendor master key, server signing keys, social secrets and client certificates have no role on the router. Existing units may have a protected `device.key` in this directory. First use imports an existing 43-character device token or `sw1_` plus 43 characters and skips enrolment. Newly manufactured units need no per-device key or CSV.
 
-## Mock account and reporting
+## Mock account and network management
 
-The QEMU service binds a fictional provider identity to the authenticated administrator session. Google, Facebook, Apple and WeChat each represent one test account. These fixtures demonstrate the screens without making identity, billing or gateway requests. Account details expire with the session or service restart. The enrolment credential, pending operation and ownership stay on the router. Use the original administrator and sample provider after signing in again. Earlier lab records without a stored provider require the original administrator and the Google fixture. Older completed records cannot supply historical reports.
+The QEMU service binds a fictional provider identity to the authenticated administrator session. Google, Facebook, Apple and WeChat each represent one test account. These fixtures demonstrate the screens without making identity, billing or gateway requests. Account details expire with the session or service restart. The enrolment credential, pending operation and ownership stay on the router. Use the original administrator and sample provider after signing in again. Earlier lab records without a stored provider require the original administrator and the Google fixture.
 
-`hostState`, `hostLogin`, `hostLogout`, `hostContinue`, `hostReport` and `hostPolicy` are actions on the existing local registration object. The daemon checks the LuCI session and router ownership before exposing registered networks or changing sample policies. The current mock balance is specific to the router. Sample rates, usage, credits, earnings and pending statuses are demonstration values. A production release requires Simplify to validate account binding, GIGA scope, reporting units, settlement and guest targeting. These actions are disabled outside mock mode.
+The local registration object supports `hostState`, `hostLogin`, `hostLogout`, `hostContinue`, `hostUsage` and `hostPolicy` in mock mode only. The daemon checks the LuCI session and router ownership before exposing registered networks or changing access and pricing. For each network, `hostUsage` returns simulated hourly and daily data totals in MB. The lab generates these totals without creating individual usage records.
 
 ## First use and recovery
 

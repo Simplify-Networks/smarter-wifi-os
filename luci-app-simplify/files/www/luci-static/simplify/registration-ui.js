@@ -309,7 +309,7 @@ const RegistrationUI=(()=>{
       try{targets=flatten(r,masked);editor=bind(targets)}catch{return summary('pending',message('radios_changed'))}
       action('review','Review Smarter WiFi',()=>jump(editor.fields[0].ssid));
       const rate=r.pricing==='Paid'?' · '+r.currency+' '+r.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:20}):'';
-      panel('<strong id="reg-selection">'+(r.mode==='single'?'One Wi-Fi name':'Separate Wi-Fi names')+' · '+r.access+' · '+r.pricing+rate+'</strong><p class="small muted">Replacing '+targets.map(row=>esc(editor.name(row))+' ('+label(row.band)+')').join(', ')+'. Other networks stay unchanged.</p><p class="small muted">Choose <strong>Keep changes</strong> after reconnecting to open your GIGA balance, data usage, earnings and transactions.</p>');
+      panel('<strong id="reg-selection">'+(r.mode==='single'?'One Wi-Fi name':'Separate Wi-Fi names')+' · '+r.access+' · '+r.pricing+rate+'</strong><p class="small muted">Replacing '+targets.map(row=>esc(editor.name(row))+' ('+label(row.band)+')').join(', ')+'. Other networks stay unchanged.</p><p class="small muted">Choose <strong>Keep changes</strong> after reconnecting to confirm your new Wi-Fi settings.</p>');
       review.hidden=false;
       const instructions=masked?
         '<p class="sw-reg-warning">Connected devices will disconnect. Passwords stay on the router over HTTP. To see or copy them, resume over HTTPS before saving. If you cannot reconnect and keep the changes, OpenWrt will restore your previous settings.</p>'+

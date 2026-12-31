@@ -36,17 +36,15 @@ export function resumable(op) {
     return op?.state==='awaiting' && !op.issued && !op.selection && !op.uncertain && !op.declined;
 }
 
-// Persist a deliberately narrow summary after confirmation. Retain the
-// original sample pricing for the read-only fixture ledger, even if the
-// host later changes the current policy. No keys or profile IDs survive.
-export function completedSummary(draft,now) {
+// Only retain the network settings needed for management after confirmation.
+export function completedSummary(draft) {
     let networks=[];
     for(let n in draft.networks) {
         push(networks,{hotspotId:n.hotspotId,ssid:n.ssid,bands:map(n.radios,r=>r.band),
             access:draft.access,pricing:draft.pricing,price:draft.price,
             currency:draft.currency,approved:[]});
     }
-    return {networks,paid:draft.pricing==='Paid',anchor:now};
+    return {networks};
 }
 export function view(op,owner,user,router,pending) {
     let state='signedOut';
@@ -77,30 +75,22 @@ export function edit(summary,p) {
     return denied('not_registered');
 }
 
-// Sample history for this router only. Iterate one entry per hotspot, never
-// one per radio. GIGA changes, data volume and earnings are independent test
-// values. Anchor the history once, so edits and reloads cannot rewrite it.
-export function activity(summary,now) {
-    const result={balance:null,scope:'router',updatedAt:now*1000,transactions:[]};
-    if(!summary||!length(summary.networks))return result;
-    result.balance=47.20;
-    result.updatedAt=summary.anchor*1000;
-    // Same deterministic sample values and times as the interactive demo.
-    // A transaction ID includes the hotspot it belongs to on this router.
-    for(let i=0;i<length(summary.networks);i++){
-        const net=summary.networks[i];
-        for(let k=0;k<39;k++){
-            const at=summary.anchor-int(k*4/5)*86400-(k*7%20)*3600-i*60;
-            push(result.transactions,{
-                id:'SW-'+uc(substr(net.hotspotId,0,8))+'-'+(80517-k),
-                hotspotId:net.hotspotId,at:at*1000,type:'Wi-Fi session',
-                status:summary.paid && k===0?'Pending':'Completed',
-                mb:95+(k*193+237*i+813)%1940,
-                giga:summary.paid?(k%8+1)/10.0:0,
-                earnings:summary.paid?((k*57+121+i*61)%250+20)/100.0:0,
-                currency:net.currency
-            });
+// Aggregate MB only, once per network irrespective of the number of radios.
+// The lab clock is Asia/Kuala_Lumpur (UTC+8). Index zero in daily is today.
+export function usage(summary,now) {
+    const usage=[];
+    const hour=(int(now/3600)+8)%24;
+    for(let i=0;i<length(summary?.networks??[]);i++){
+        const hourly=[],daily=[];
+        let today=0;
+        for(let h=0;h<24;h++){
+            const mb=h<=hour?15+(h*73+i*127)%210:0;
+            push(hourly,mb);
+            today+=mb;
         }
+        push(daily,today);
+        for(let day=1;day<31;day++) push(daily,500+(day*719+i*443)%2500);
+        push(usage,{hotspotId:summary.networks[i].hotspotId,hourly,daily});
     }
-    return result;
+    return {updatedAt:now*1000,usage};
 }

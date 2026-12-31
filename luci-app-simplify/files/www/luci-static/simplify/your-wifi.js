@@ -11,41 +11,25 @@ const YourWifi=(()=>{
   const money=(v,unit)=>Number.isFinite(v)&&unit?h(unit)+' '+num(v):'—';
   const button=(a,t,css='btn')=>`<button type="button" class="${css}" data-yw="${a}" id="yw-${a}">${t}</button>`;
   const reportTime=(at,tz,fmt)=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,...fmt}).format(at);
-  const stamp=(at,tz)=>reportTime(at,tz,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   const bandNames=n=>n.bands.map(b=>h(b.replace('GHz',' GHz'))).join(' · ');
-  // Bucket by calendar date in the router time zone, regardless of the browser's location.
+  // Only aggregate data usage. Display hours and dates in the router's time zone.
   function activity(data,period,network){
     const tz=data.router.timezone;
-    const cal=new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'});
-    const local=at=>{
-      const parts=Object.fromEntries(cal.formatToParts(at).map(p=>[p.type,Number(p.value)]));
-      return {day:Date.UTC(parts.year,parts.month-1,parts.day)/86400000,hour:parts.hour,date:parts.day};
-    };
-    const today=local(data.updatedAt),days=period==='today'?1:period==='week'?7:today.date;
-    const start=today.day-days+1,ids=new Set(data.networks.map(n=>n.hotspotId));
-    const seen=new Set(),items=[],hourly=days===1;
-    const buckets=Array.from({length:hourly?24:days},(_,i)=>({
-      label:hourly?String(i).padStart(2,'0')+':00':reportTime((start+i)*86400000,'UTC',{day:'numeric',month:'short'}),
-      mb:0,earned:0,pending:0
+    const day=Number(reportTime(data.updatedAt,tz,{day:'numeric'}));
+    const hours=period==='today', count=hours?24:period==='week'?7:day;
+    const ids=new Set(data.networks.map(n=>n.hotspotId).filter(id=>!network||network===id));
+    const buckets=Array.from({length:count},(_,i)=>({
+      label:hours?String(i).padStart(2,'0')+':00':reportTime(data.updatedAt-(count-i-1)*86400000,tz,{day:'numeric',month:'short'}),
+      mb:0
     }));
-    const totals={mb:0,earned:0,pending:0};
-    for(const row of data.transactions){
-      if(!ids.has(row.hotspotId)||!row.id||seen.has(row.id)||!Number.isFinite(row.at)||row.at>data.updatedAt)continue;
-      seen.add(row.id);
-      if(network&&row.hotspotId!==network)continue;
-      const when=local(row.at);
-      if(when.day<start)continue;
-      const bucket=buckets[hourly?when.hour:when.day-start];
-      if(!bucket)continue;
-      items.push(row);
-      for(const out of [totals,bucket]){
-        out.mb=Number.isFinite(out.mb)&&Number.isFinite(row.mb)?out.mb+row.mb:null;
-        const key=row.status==='Completed'?'earned':row.status==='Pending'?'pending':null;
-        if(key)out[key]=Number.isFinite(row.earnings)&&Number.isFinite(out[key])?out[key]+Math.round(row.earnings*100):null;
-      }
+    if(!ids.size)return null;
+    for(const row of data.usage){
+      if(!ids.delete(row.hotspotId))continue;
+      const values=hours?row.hourly:row.daily;
+      if(!Array.isArray(values)||values.length!==(hours?24:31)||!values.every(n=>Number.isFinite(n)&&n>=0))return null;
+      for(const [i,b] of buckets.entries())b.mb+=values[hours?i:count-i-1];
     }
-    items.sort((a,b)=>b.at-a.at);
-    return {buckets,items,totals,hasHistory:seen.size>0};
+    return ids.size?null:{buckets,total:buckets.reduce((n,b)=>n+b.mb,0)};
   }
   let session;
   function destroy(){session?.destroy();session=null}
@@ -53,15 +37,15 @@ const YourWifi=(()=>{
     destroy();
     const {root,icon,request,assets,toast,go,setup,onSignout}=options;
     const abort=new AbortController(),signal=abort.signal;
-    let seq=0,state,report,dialog,tab='overview',period='month',network='',metric='mb',page=0,asked=false;
+    let seq=0,state,report,dialog,period='month',network='',asked=false;
     // Only the static prototype supplies an isolated, disposable sample dashboard.
     let example=null;
     const safe=async(a,p={})=>{
-      const call=example&&['hostState','hostReport','hostPolicy'].includes(a)?example:request;
+      const call=example&&['hostState','hostUsage','hostPolicy'].includes(a)?example:request;
       try{return await call(a,p)||{ok:false}}catch{return {ok:false}}
     };
     const close=()=>{if(dialog){const d=dialog;dialog=null;d.close();d.remove()}};
-    const clear=()=>{example=null;report=null;state=null;network='';period='month';page=0;tab='overview';metric='mb';close();if(root)root.replaceChildren()};
+    const clear=()=>{example=null;report=null;state=null;network='';period='month';close();if(root)root.replaceChildren()};
     const ui={destroy(){abort.abort();seq++;close();report=state=example=null},toolbar,refresh:()=>refresh(false),portal};
     session=ui;
     const alive=()=>!signal.aborted&&session===ui;
@@ -94,7 +78,7 @@ const YourWifi=(()=>{
     function signin(){
       const title='Sign in to Smarter WiFi';
       const d=popup(title,`<span class="mark yw-mark" role="img" aria-label="Simplify"></span>
-        <p>Set up your networks, check your GIGA balance and track usage and earnings on this router.</p>
+        <p>Set up Wi-Fi, manage who can connect and check data usage on this router.</p>
         <div class="yw-social">${providers.map(n=>`<button type="button" data-provider="${n}"><img alt="" src="${assets}${n.toLowerCase()}.svg">Continue with ${n}</button>`).join('')}</div>
         <small>Mock sign-in · Each provider opens a different sample account. No real account is used.</small>`,'yw-auth');
       d.querySelectorAll('[data-provider]').forEach(b=>b.onclick=()=>login(b.dataset.provider,false));
@@ -190,7 +174,7 @@ const YourWifi=(()=>{
     }
     function intro(){
       const choices={
-        signedOut:['Sign in to get started','Create a network for this router or sign in to see your GIGA balance, activity and earnings.','signin','Sign in to Smarter WiFi'],
+        signedOut:['Sign in to get started','Create a network or manage the networks already registered on this router.','signin','Sign in to Smarter WiFi'],
         idle:['Share your Wi-Fi','Choose Public or Private access, then Free or Paid pricing. Select your bands and review the new Wi-Fi details before applying.','create','Create Smarter WiFi'],
         starting:['Finish setting up','Continue preparing this router. Your Wi-Fi settings are unchanged.','continue','Continue setup'],
         awaiting:['Setup in progress',state.canContinue?'Continue this setup and choose the networks to share.':'Check the progress of your submitted setup. Your Wi-Fi settings are unchanged.','continue','Continue setup'],
@@ -199,7 +183,7 @@ const YourWifi=(()=>{
         foreign:['Sign in as the owner','This router belongs to another Smarter WiFi account. Switch to the account used during setup.','switch','Switch account']
       };
       const [title,copy,id,action]=choices[state.state]||['Setup needs attention','Contact Simplify to recover the existing registration. Your local Wi-Fi settings are still available.','help','Get help'];
-      const steps=[['wifi','Choose your networks','Use one Wi-Fi name or a separate name for each available band.'],['shield-check','Manage access','Public welcomes nearby Smarter WiFi users. Private lets you approve users by name.'],['chart-area','Track hosting','After Keep changes, open Overview for GIGA balance, data usage and earnings. Select a transaction for details.']];
+      const steps=[['wifi','Choose your networks','Use one Wi-Fi name or a separate name for each available band.'],['shield-check','Manage access','Public welcomes nearby Smarter WiFi users. Private lets you approve users by name.'],['chart-area','Check data usage','Compare how much data your networks use today, over the last seven days or this month.']];
       return `<div class="yw-stack">
         <section class="card yw-intro"><div><div class="eyebrow">Smarter WiFi</div>
           <h2>${title}</h2><p>${copy}</p>
@@ -210,29 +194,23 @@ const YourWifi=(()=>{
         <p class="yw-note">${icon('info',16)} Sample accounts and hosting data. ${options.preview?'This demo leaves your router unchanged. Reloading resets the demo.':'Save & Apply changes the Wi-Fi settings on this router.'}</p>
       </div>`;
     }
-    const cents=(value,currency)=>Number.isFinite(value)?money(value/100,currency):'—';
-    const unit=()=>state.networks.find(n=>n.hotspotId===network)?.currency||state.networks[0]?.currency;
-    const networkName=id=>state.networks.find(n=>n.hotspotId===id)?.ssid||'—';
     const rows=()=>activity(report,period,network);
-    const tile=(glyph,title,value,caption)=>`<section class="card yw-metric"><h3>${icon(glyph,20)}${title}</h3><strong>${value}</strong><small>${caption}</small></section>`;
     function dashboard(){
       const nets=state.networks;
-      const tabs=(example?`<div class="yw-example"><span><strong>Sample dashboard</strong> · Explore management and reports without changing Wi-Fi. Edits reset on exit.</span>${button('exit-preview','Exit preview','btn')}</div>`:'')+
-        `<div class="yw-views"><nav aria-label="Hosting views">${[['overview','Overview'],['transactions','Transactions']].map(([key,t])=>`<button type="button" data-yw="${key}" ${tab===key?'aria-current="page"':''}>${t}</button>`).join('')}</nav><small>${icon('flask-conical',16)} Sample data</small></div>`;
-      const filters=`<div class="yw-filters">${Segments.group('yw-period','Period',ranges,period)}
-        ${nets.length>1?`<select id="yw-network" aria-label="Filter by network"><option value="">All networks</option>${nets.map(n=>`<option value="${h(n.hotspotId)}" ${network===n.hotspotId?'selected':''}>${h(n.ssid)}</option>`).join('')}</select>`:''}</div>`;
-      if(!report)return tabs+`<div class="card yw-stack"><h2>Couldn’t load activity</h2><p>Check your connection and try again.</p><div>${button('retry','Retry')}</div></div>`;
-      const {totals,buckets,items,hasHistory}=rows(),tz=report.router.timezone;
-      const t=ranges.find(a=>a[0]===period)[1];
-      const shared=report.scope==='account';
-      const metrics=`<div class="yw-cards">
-        ${tile('gauge',shared?'Account GIGA balance':'GIGA balance',num(report.balance),shared?'Shared across routers':Number.isFinite(report.balance)?'Updated '+stamp(report.updatedAt,tz):'Balance unavailable')}
-        ${tile('activity','Data usage',volume(totals.mb),t+' · '+items.length+(items.length===1?' session':' sessions'))}
-        ${tile('chart-area','Earnings',cents(totals.earned,unit()),totals.pending?cents(totals.pending,unit())+' pending':t+' · Completed')}
-      </div>`;
-      return tabs+`<div class="yw-stack">${filters}
-        ${tab==='overview'?metrics+(items.length?chart(buckets):'')+networks():''}
-        ${transactions(items,hasHistory)}<p class="yw-note">${icon('clock-3',16)} Times shown in ${h(tz.replaceAll('_',' '))}. Activity includes only this router’s Smarter WiFi networks.</p></div>`;
+      const preview=example?`<div class="yw-example"><span><strong>Sample dashboard</strong> · Explore network settings without changing Wi-Fi. Edits reset on exit.</span>${button('exit-preview','Exit preview','btn')}</div>`:'';
+      return `<div class="yw-stack">${preview}${networks()}${nets.length?usagePanel(nets):''}</div>`;
+    }
+    function usagePanel(nets){
+      const values=report&&rows();
+      if(!values)return `<section class="card yw-stack"><h2>Data usage unavailable</h2><div>${button('retry','Retry')}</div></section>`;
+      return `<section class="card yw-chart">
+        <div class="yw-filters"><h2>Data usage</h2>
+          ${nets.length>1?`<select id="yw-network" aria-label="Filter by network"><option value="">All networks</option>${nets.map(n=>`<option value="${h(n.hotspotId)}" ${network===n.hotspotId?'selected':''}>${h(n.ssid)}</option>`).join('')}</select>`:''}
+        </div>
+        <div class="yw-filters yw-total"><strong>${volume(values.total)}</strong>${Segments.group('yw-period','Period',ranges,period)}</div>
+        ${chart(values.buckets)}
+        <p class="yw-note">${icon('info',16)} Sample usage · ${h(report.router.timezone.replaceAll('_',' '))}</p>
+      </section>`;
     }
     function networks(){
       return `<section class="card yw-networks"><h2>Your networks</h2>${state.networks.map((n,i)=>`<div class="yw-network">
@@ -240,34 +218,17 @@ const YourWifi=(()=>{
         <span class="pill"><i class="dot"></i> Registered</span><button type="button" class="link" data-yw="policy" data-i="${i}">Edit</button></div>`).join('')||'<p>Details for this older registration are unavailable. Use your Simplify account to manage it.</p>'}</section>`;
     }
     function chart(buckets){
-      const max=Math.max(1,...buckets.map(b=>b[metric]||0)),peak=buckets.reduce((m,b,i)=>b[metric]>=buckets[m][metric]?i:m,0);
-      return `<section class="card yw-chart"><div class="spread"><h2>Hosting activity</h2>${Segments.group('yw-metric','Chart metric',[['mb','Data usage'],['earned','Earnings']],metric)}</div>
+      const max=Math.max(1,...buckets.map(b=>b.mb)),peak=buckets.reduce((m,b,i)=>b.mb>=buckets[m].mb?i:m,0);
+      return `
         <div class="yw-highlight" id="yw-readout" aria-live="polite"></div>
-        <div id="yw-bars" data-peak="${peak}" aria-label="Daily or hourly activity">${buckets.map((b,i)=>`<button type="button" data-yw="bar" data-i="${i}" aria-label="${b.label}, ${volume(b.mb)}, ${cents(b.earned,unit())}"><span style="height:${Math.max(1,(b[metric]||0)*100/max)}%"></span></button>`).join('')}</div>
-        <div class="yw-axis">${[0,1,2,3].map(i=>`<span>${buckets[Math.round((buckets.length-1)*i/3)].label}</span>`).join('')}</div></section>`;
+        <div id="yw-bars" data-peak="${peak}" aria-label="Daily or hourly activity">${buckets.map((b,i)=>`<button type="button" data-yw="bar" data-i="${i}" aria-label="${b.label}, ${volume(b.mb)}"><span style="height:${Math.max(1,b.mb*100/max)}%"></span></button>`).join('')}</div>
+        <div class="yw-axis">${[0,1,2,3].map(i=>`<span>${buckets[Math.round((buckets.length-1)*i/3)].label}</span>`).join('')}</div>`;
     }
     function highlight(i){
       const b=rows().buckets[i];
       if(!b)return;
-      $('yw-readout').textContent=b.label+'   ·   '+volume(b.mb)+'   ·   '+cents(b.earned,unit());
+      $('yw-readout').textContent=b.label+'   ·   '+volume(b.mb);
       $('yw-bars').querySelectorAll('button').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
-    }
-    function transactions(items,hasHistory){
-      const recent=tab==='overview',start=recent?0:page*10;
-      const visible=items.slice(start,start+(recent?4:10));
-      return `<section class="card yw-records"><div class="spread"><h2>${recent?'Recent transactions':'Transactions'}</h2>${recent?button('transactions','View all transactions','link'):`<small>${items.length} total</small>`}</div>
-        ${items.length?`<div class="yw-thead"><span>Network and time</span><span>Data</span><span>GIGA</span><span>Earnings</span><span>Status</span></div>
-          ${visible.map((a,i)=>`<button type="button" class="yw-tx" data-yw="detail" data-i="${start+i}"><span>${h(networkName(a.hotspotId))}<small>${stamp(a.at,report.router.timezone)}</small></span>
-            <span>${volume(a.mb)}</span><span>${a.giga>0?'+':''}${num(a.giga)}</span>
-            <span>${money(a.earnings,a.currency)}</span><span class="yw-status"><i class="dot ${a.status==='Pending'?'pending':''}"></i>${h(a.status)}</span></button>`).join('')}`:
-          `<p class="yw-empty">${hasHistory?'No activity for this period':'No transactions yet'}</p>`}
-        ${!recent&&items.length>10?`<div class="yw-pager"><button class="btn" data-yw="prev" ${!page?'disabled':''}>Previous</button><small>${page+1} of ${Math.ceil(items.length/10)}</small><button class="btn" data-yw="next" ${start+10>=items.length?'disabled':''}>Next</button></div>`:''}</section>`;
-    }
-    function detail(i){
-      const row=rows().items[i];
-      if(!row)return;
-      const fields=[['Transaction reference',row.id],['Date and time',reportTime(row.at,report.router.timezone,{dateStyle:'medium',timeStyle:'short'})],['Network',networkName(row.hotspotId)],['Type',row.type],['Status',row.status],['Data used',volume(row.mb)],['GIGA change',(row.giga>0?'+':'')+num(row.giga)],['Earnings',money(row.earnings,row.currency)]];
-      popup('Transaction details',`<dl class="yw-facts">${fields.map(([k,v])=>`<div><dt>${k}</dt><dd>${h(v)}</dd></div>`).join('')}</dl><small>Sample transaction · ${h(report.router.timezone)}</small>`);
     }
     function manage(){
       popup('Manage Smarter WiFi',`<div class="yw-stack">${context()}
@@ -330,16 +291,15 @@ const YourWifi=(()=>{
       state=next;toolbar();
       if(!root)return;
       report=null;
-      if(state.state!=='completed'&&root.querySelector('.yw-views'))close();
+      if(state.state!=='completed'&&root.querySelector('.yw-networks'))close();
       if(state.state==='completed'){
-        root.innerHTML='<div role="status" class="card">Reading host activity…</div>';
+        root.innerHTML='<div role="status" class="card">Loading networks…</div>';
         close();
-        const result=await safe('hostReport');
+        const result=await safe('hostUsage');
         if(!alive()||id!==seq||document.hidden)return;
-        if(result.ok&&result.account?.provider===state.account?.provider&&result.state==='completed'&&Array.isArray(result.transactions)){
+        if(result.ok&&result.account?.provider===state.account?.provider&&result.state==='completed'&&Array.isArray(result.usage)&&Number.isFinite(result.updatedAt)){
           report=state=result;
           if(!report.networks.some(n=>n.hotspotId===network))network='';
-          page=Math.min(page,Math.max(0,Math.ceil(rows().items.length/10)-1));
         }else if(result.ok||['sign_in_required','access_denied','unauthorized'].includes(result.error)){
           clear();state={ok:false};toolbar();
         }
@@ -371,10 +331,7 @@ const YourWifi=(()=>{
         case 'retry':return refresh(false);
         case 'manage':return manage();
         case 'policy':return policy(i);
-        case 'overview':case 'transactions':tab=b.dataset.yw;page=0;render();root.querySelector('[aria-current=page]')?.focus();return;
         case 'bar':return highlight(i);
-        case 'detail':return detail(i);
-        case 'prev':case 'next':page+=b.dataset.yw==='next'?1:-1;render();root.querySelector('.yw-tx')?.focus();return;
       }
     });
     if(root){
@@ -382,16 +339,15 @@ const YourWifi=(()=>{
         const {id,value}=e.target;
         if(id==='yw-period')period=value;
         else if(id==='yw-network')network=value;
-        else if(id==='yw-metric')metric=value;
         else return;
-        page=0;render();
+        render();
         (id==='yw-network'?$(id):$(id).parentElement.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});
       });
       for(const name of ['pointerover','focusin'])listen(root,name,e=>{
         const b=e.target.closest('[data-yw=bar]');if(b)highlight(Number(b.dataset.i));
       });
       listen(document,'visibilitychange',()=>{
-        if(document.hidden){if(report){++seq;close();report=null;root.replaceChildren()}}
+        if(document.hidden){if(state?.state==='completed'){++seq;close();report=null;root.replaceChildren()}}
         else if(!dialog)refresh(false);
       });
     }

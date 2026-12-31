@@ -452,7 +452,7 @@ function completed(){
     const kept={state:'completed',owner:op.owner,boot,session:op.session,draftId:op.draftId};
     if(mock){
         kept.provider=op.provider??'Google';
-        kept.summary=host.completedSummary(op.draft,time());
+        kept.summary=host.completedSummary(op.draft);
     }
     op=kept;
     persist();return {ok:true,state:'completed'};
@@ -698,7 +698,7 @@ function hostAction(bus,sid,owner,action,p,now){
         return started(now);
     }
     if(op?.state!=='completed')return errorReply('not_registered');
-    if(action==='hostReport')return {...view(),...host.activity(op.summary,time())};
+    if(action==='hostUsage')return {...view(),...host.usage(op.summary,time())};
     if(action==='hostPolicy'){
         const r=host.edit(op.summary,p);
         if(!r.ok)return r;
@@ -714,7 +714,7 @@ function dispatch(bus,args,secure){
     if(!mock&&!LIVE_GATEWAY)return errorReply('gateway_disabled');
     record=loadStore(); op=record.operation??null;
     const now=nowSeconds();
-    const localHost=index(['hostLogin','hostLogout','hostState','hostReport','hostPolicy','hostContinue'],action)>=0;
+    const localHost=index(['hostLogin','hostLogout','hostState','hostUsage','hostPolicy','hostContinue'],action)>=0;
     if(localHost&&!mock)return errorReply('gateway_disabled');
     if(mock&&action==='hostLogout')return hostAction(bus,sid,owner,action,p,now);
     if (record.hold)return errorReply(record.hold);
